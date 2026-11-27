@@ -1,0 +1,28 @@
+{
+  "name": "heyrenan/estro-chat",
+  "description": "Lightweight, zero-dependency floating WhatsApp button with live preview, smart page rules, WCAG auto-contrast, and GA4/GTM click tracking.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://github.com/HeyRenan/estro-chat",
+  "keywords": [
+    "estro",
+    "wordpress",
+    "wordpress-plugin",
+    "whatsapp",
+    "floating-button",
+    "analytics"
+  ],
+  "authors": [
+    {
+      "name": "Renan Cordeiro",
+      "homepage": "https://github.com/HeyRenan"
+    }
+  ],
+  "support": {
+    "issues": "https://github.com/HeyRenan/estro-chat/issues",
+    "source": "https://github.com/HeyRenan/estro-chat"
+  },
+  "require": {
+    "php": ">=8.1"
+  }
+}
