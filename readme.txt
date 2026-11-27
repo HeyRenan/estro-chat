@@ -14,6 +14,8 @@ Lightweight, zero-dependency floating WhatsApp button with live preview, smart p
 
 Estro Chat adds a clean, accessible floating WhatsApp button to your WordPress site without heavy builders, upsells, or bloated scripts.
 
+Estro Chat is an independent plugin and is not affiliated with or endorsed by WhatsApp or Meta.
+
 = Features =
 
 * 2 button styles: Icon only and Pill with text, plus optional floating tooltip (hover or always visible)

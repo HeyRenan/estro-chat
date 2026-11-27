@@ -182,35 +182,30 @@ final class ButtonRenderer
             $classes[] = 'estro-chat--delayed';
         }
 
-        $attrs = ' class="' . esc_attr(implode(' ', $classes)) . '" data-estro-chat';
-        if ($delay > 0) {
-            $attrs .= ' data-delay="' . esc_attr((string) $delay) . '" aria-hidden="true"';
-        }
-        if (!empty($options['track_events'])) {
-            $attrs .= ' data-track="1" data-event="' . esc_attr((string) $options['event_name']) . '"';
-            $attrs .= ' data-phone="' . esc_attr((string) $options['phone']) . '"';
-        }
-
-        $targetAttrs = !empty($options['open_new_tab'])
-            ? ' target="_blank" rel="noopener noreferrer"'
-            : '';
-
-        echo '<div' . $attrs . '>';
-
-        if ($tooltip !== '') {
-            echo '<span class="estro-chat__tooltip">' . esc_html($tooltip) . '</span>';
-        }
-
-        echo '<a class="estro-chat__btn" href="' . esc_url($url) . '" aria-label="' . esc_attr($ariaLabel) . '"' . $targetAttrs . '>';
-        echo $this->whatsappSvg();
-        if ($style === 'pill') {
-            echo '<span class="estro-chat__label">' . esc_html($buttonLabel) . '</span>';
-        }
-        echo '</a>';
-        echo '</div>';
-        if ($delay > 0) {
-            echo '<noscript><style>.estro-chat--delayed{opacity:1;visibility:visible;pointer-events:auto;transform:none;}</style></noscript>';
-        }
+        $hasDelay = $delay > 0;
+        $hasTrack = !empty($options['track_events']);
+        $openNewTab = !empty($options['open_new_tab']);
+        ?>
+        <div
+            class="<?php echo esc_attr(implode(' ', $classes)); ?>"
+            data-estro-chat
+            <?php if ($hasDelay) : ?>
+                data-delay="<?php echo esc_attr((string) $delay); ?>" aria-hidden="true"
+            <?php endif; ?>
+            <?php if ($hasTrack) : ?>
+                data-track="1"
+                data-event="<?php echo esc_attr((string) $options['event_name']); ?>"
+                data-phone="<?php echo esc_attr((string) $options['phone']); ?>"
+            <?php endif; ?>
+        ><?php if ($tooltip !== '') : ?><span class="estro-chat__tooltip"><?php echo esc_html($tooltip); ?></span><?php endif; ?><a
+                class="estro-chat__btn"
+                href="<?php echo esc_url($url); ?>"
+                aria-label="<?php echo esc_attr($ariaLabel); ?>"
+                <?php if ($openNewTab) : ?>
+                    target="_blank" rel="noopener noreferrer"
+                <?php endif; ?>
+            ><svg class="estro-chat__icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.84L2.2 21.8l5.1-1.33A9.9 9.9 0 1 0 12.04 2Zm5.78 14c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.26-4.8-4.18-4.95-4.38-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .9 2.15.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.25 1.63 2.02 1.12 1 2.07 1.31 2.36 1.46.29.14.46.12.63-.08.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.08.12.08.7-.16 1.38Z"/></svg><?php if ($style === 'pill') : ?><span class="estro-chat__label"><?php echo esc_html($buttonLabel); ?></span><?php endif; ?></a></div><?php if ($hasDelay) : ?><noscript><style>.estro-chat--delayed{opacity:1;visibility:visible;pointer-events:auto;transform:none;}</style></noscript><?php endif; ?>
+        <?php
     }
 
     private function resolveCurrentUrl(): string
@@ -228,12 +223,5 @@ final class ButtonRenderer
         }
 
         return home_url('/');
-    }
-
-    private function whatsappSvg(): string
-    {
-        return '<svg class="estro-chat__icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false">'
-            . '<path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.84L2.2 21.8l5.1-1.33A9.9 9.9 0 1 0 12.04 2Zm5.78 14c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.26-4.8-4.18-4.95-4.38-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .9 2.15.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.25 1.63 2.02 1.12 1 2.07 1.31 2.36 1.46.29.14.46.12.63-.08.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.08.12.08.7-.16 1.38Z"/>'
-            . '</svg>';
     }
 }

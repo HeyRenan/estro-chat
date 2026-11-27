@@ -179,6 +179,7 @@ final class AdminPage
 
         $visibilityLabels = [
             'all'     => __('All pages', 'estro-chat'),
+            // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- UI option key, not a WP_Query argument.
             'exclude' => __('Exclude IDs', 'estro-chat'),
             'include' => __('Only specific IDs', 'estro-chat'),
         ];
