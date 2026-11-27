@@ -43,6 +43,12 @@ No extra database queries are added because `estro_chat_settings` is autoloaded.
 = How should I format the WhatsApp number? =
 Enter digits only with country and area code (E.164), such as `5511999999999`. Estro Chat automatically strips spaces, `+`, and punctuation.
 
+== Screenshots ==
+
+1. Estro Chat settings page with starter presets, WhatsApp link tester, and live preview.
+2. Page targeting rules, mobile live preview, and GA4 / GTM click-tracking settings.
+3. Floating Support Pill WhatsApp button rendered cleanly on the frontend.
+
 == Changelog ==
 
 = 1.0.0 =

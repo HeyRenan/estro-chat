@@ -55,7 +55,7 @@ jobs:
         run: |
           git archive --format=zip --prefix=estro-chat/ HEAD -o estro-chat.zip
           unzip -l estro-chat.zip
-          ! unzip -l estro-chat.zip | grep -qE 'estro-chat/(\.github|docs|tests)/'
+          ! unzip -l estro-chat.zip | grep -qE 'estro-chat/(\.github|\.wordpress-org|docs|tests)/'
 
       - name: Publish GitHub Release
         env:
