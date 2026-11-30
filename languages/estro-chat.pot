@@ -268,5 +268,11 @@ msgstr ""
 msgid "Hidden on this viewport."
 msgstr ""
 
+msgid "Letters, numbers, and underscores only (GA4 format, e.g. whatsapp_click)."
+msgstr ""
+
+msgid "%s — WhatsApp"
+msgstr ""
+
 msgid "Chat on WhatsApp"
 msgstr ""

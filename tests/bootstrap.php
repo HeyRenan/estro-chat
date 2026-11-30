@@ -20,7 +20,21 @@ $GLOBALS['ec_test_is_admin'] = false;
 $GLOBALS['ec_test_is_logged_in'] = false;
 $GLOBALS['ec_test_is_singular'] = false;
 $GLOBALS['ec_test_post_type'] = 'page';
-$GLOBALS['ec_test_queried_id'] = 0;
+$GLOBALS['ec_test_queried_object'] = null;
+$GLOBALS['ec_test_is_search'] = false;
+$GLOBALS['ec_test_search_link'] = 'https://example.test/?s=demo';
+
+class WP_Post
+{
+    public int $ID;
+    public string $post_type;
+
+    public function __construct(int $id, string $postType = 'page')
+    {
+        $this->ID = $id;
+        $this->post_type = $postType;
+    }
+}
 $GLOBALS['ec_test_document_title'] = 'Contact Page';
 $GLOBALS['ec_test_permalink'] = 'https://example.test/contact/';
 $GLOBALS['ec_test_post_types'] = [];
@@ -147,7 +161,8 @@ function esc_attr(string $text): string
 
 function esc_url(string $url): string
 {
-    return htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+    $stripped = (string) preg_replace('/%0[ad]/i', '', $url);
+    return htmlspecialchars($stripped, ENT_QUOTES, 'UTF-8');
 }
 
 function esc_textarea(string $text): string
@@ -185,14 +200,32 @@ function is_singular(): bool
     return $GLOBALS['ec_test_is_singular'];
 }
 
-function get_post_type(): string|false
+function get_post_type(int|object|null $post = null): string|false
 {
+    if ($post instanceof WP_Post) {
+        return $post->post_type;
+    }
     return $GLOBALS['ec_test_post_type'];
+}
+
+function get_queried_object(): ?object
+{
+    return $GLOBALS['ec_test_queried_object'];
 }
 
 function get_queried_object_id(): int
 {
-    return (int) $GLOBALS['ec_test_queried_id'];
+    return (int) ($GLOBALS['ec_test_queried_id'] ?? 0);
+}
+
+function is_search(): bool
+{
+    return $GLOBALS['ec_test_is_search'];
+}
+
+function get_search_link(): string
+{
+    return (string) $GLOBALS['ec_test_search_link'];
 }
 
 function wp_get_document_title(): string
@@ -200,7 +233,7 @@ function wp_get_document_title(): string
     return (string) $GLOBALS['ec_test_document_title'];
 }
 
-function get_permalink(): string|false
+function get_permalink(int|object|null $post = null): string|false
 {
     return $GLOBALS['ec_test_permalink'];
 }

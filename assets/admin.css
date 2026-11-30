@@ -3,7 +3,7 @@
   --ec-ui-surface: #ffffff;
   --ec-ui-subtle: #f8fafc;
   --ec-ui-text: #1e293b;
-  --ec-ui-muted: #64748b;
+  --ec-ui-muted: #475569;
   --ec-ui-accent: #2271b1;
   --ec-ui-danger: #b91c1c;
   --ec-ui-danger-bg: #fef2f2;
@@ -440,8 +440,27 @@
 
 @media (forced-colors: active) {
   .ec-style-option:has(input:checked),
-  .ec-pill:has(input:checked) {
+  .ec-pill:has(input:checked),
+  .ec-preset-btn.is-active {
     border: 2px solid Highlight;
+  }
+
+  .ec-switch__track {
+    border: 1px solid ButtonText;
+    background: Canvas;
+  }
+
+  .ec-switch__track::after {
+    background: ButtonText;
+  }
+
+  .ec-switch input:checked + .ec-switch__track {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .ec-switch input:checked + .ec-switch__track::after {
+    background: HighlightText;
   }
 }
 

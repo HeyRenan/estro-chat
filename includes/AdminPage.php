@@ -150,10 +150,11 @@ final class AdminPage
         }
 
         $options = Options::get();
+        $presets = self::presets();
         $siteName = get_bloginfo('name');
         $testUrl = Options::buildWhatsAppUrl($options, $siteName, home_url('/'));
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status flag after nonce-verified redirect.
-        $isReset = isset($_GET['reset']) && sanitize_key((string) wp_unslash($_GET['reset'])) === '1';
+        $isReset = isset($_GET['reset']) && is_string($_GET['reset']) && sanitize_key(wp_unslash($_GET['reset'])) === '1';
 
         $styleLabels = [
             'icon' => __('Icon only', 'estro-chat'),
@@ -196,12 +197,16 @@ final class AdminPage
                 <a
                     id="ec_test_link"
                     class="ec-btn-secondary <?php echo $testUrl === '' ? 'is-disabled' : ''; ?>"
-                    href="<?php echo esc_url($testUrl !== '' ? $testUrl : '#'); ?>"
+                    <?php if ($testUrl !== '') : ?>
+                        href="<?php echo esc_url($testUrl); ?>"
+                    <?php else : ?>
+                        aria-disabled="true"
+                        tabindex="-1"
+                    <?php endif; ?>
                     target="_blank"
                     rel="noopener noreferrer"
                     data-site-name="<?php echo esc_attr($siteName); ?>"
                     data-site-url="<?php echo esc_url(home_url('/')); ?>"
-                    <?php echo $testUrl === '' ? 'aria-disabled="true"' : ''; ?>
                 >
                     <?php esc_html_e('Test WhatsApp link', 'estro-chat'); ?> &#8599;
                 </a>
@@ -220,9 +225,9 @@ final class AdminPage
 
                         <section class="ec-card">
                             <h2><?php esc_html_e('Quick Presets', 'estro-chat'); ?></h2>
-                            <div class="ec-presets" data-presets="<?php echo esc_attr((string) wp_json_encode(self::presets())); ?>">
-                                <?php foreach (self::presets() as $presetSlug => $preset) : ?>
-                                    <button type="button" class="ec-preset-btn" data-preset="<?php echo esc_attr($presetSlug); ?>">
+                            <div class="ec-presets" data-presets="<?php echo esc_attr((string) wp_json_encode($presets)); ?>">
+                                <?php foreach ($presets as $presetSlug => $preset) : ?>
+                                    <button type="button" class="ec-preset-btn" data-preset="<?php echo esc_attr($presetSlug); ?>" aria-pressed="false">
                                         <span class="ec-preset-swatch" style="--swatch-bg: <?php echo esc_attr((string) $preset['bg_color']); ?>;" aria-hidden="true"></span>
                                         <span><?php echo esc_html((string) $preset['label']); ?></span>
                                     </button>
@@ -235,6 +240,7 @@ final class AdminPage
 
                             <div class="ec-toggles ec-field">
                                 <label class="ec-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[enabled]" value="0">
                                     <input
                                         type="checkbox"
                                         id="ec_enabled"
@@ -257,7 +263,7 @@ final class AdminPage
                                     value="<?php echo esc_attr((string) $options['phone']); ?>"
                                     placeholder="<?php esc_attr_e('e.g. 5511999999999', 'estro-chat'); ?>"
                                     inputmode="numeric"
-                                    maxlength="20"
+                                    maxlength="30"
                                 >
                                 <p class="ec-hint"><?php esc_html_e('Digits only with country and area code (E.164), no + or spaces.', 'estro-chat'); ?></p>
                                 <p id="ec_phone_warn" class="ec-hint ec-hint--warn" hidden><?php esc_html_e('Short number: make sure to include the country code (e.g. 55 for Brazil).', 'estro-chat'); ?></p>
@@ -282,6 +288,7 @@ final class AdminPage
 
                             <div class="ec-toggles">
                                 <label class="ec-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[open_new_tab]" value="0">
                                     <input
                                         type="checkbox"
                                         name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[open_new_tab]"
@@ -343,6 +350,7 @@ final class AdminPage
 
                             <div class="ec-toggles ec-field <?php echo trim((string) $options['tooltip_text']) === '' ? 'is-muted' : ''; ?>" data-tooltip-toggle-field>
                                 <label class="ec-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[tooltip_always]" value="0">
                                     <input
                                         type="checkbox"
                                         id="ec_tooltip_always"
@@ -499,6 +507,7 @@ final class AdminPage
 
                             <div class="ec-toggles ec-field">
                                 <label class="ec-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[show_desktop]" value="0">
                                     <input
                                         type="checkbox"
                                         id="ec_show_desktop"
@@ -511,6 +520,7 @@ final class AdminPage
                                 </label>
 
                                 <label class="ec-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[show_mobile]" value="0">
                                     <input
                                         type="checkbox"
                                         id="ec_show_mobile"
@@ -523,6 +533,7 @@ final class AdminPage
                                 </label>
 
                                 <label class="ec-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[hide_for_logged]" value="0">
                                     <input
                                         type="checkbox"
                                         name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[hide_for_logged]"
@@ -605,6 +616,7 @@ final class AdminPage
 
                             <div class="ec-toggles ec-field">
                                 <label class="ec-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[track_events]" value="0">
                                     <input
                                         type="checkbox"
                                         id="ec_track_events"
@@ -628,6 +640,7 @@ final class AdminPage
                                     placeholder="whatsapp_click"
                                     maxlength="40"
                                 >
+                                <p class="ec-hint"><?php esc_html_e('Letters, numbers, and underscores only (GA4 format, e.g. whatsapp_click).', 'estro-chat'); ?></p>
                             </div>
 
                             <div class="ec-field">

@@ -130,6 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
         && (preset.bg_color || '').toLowerCase() === current.bgColor.toLowerCase()
       );
       button.classList.toggle('is-active', matches);
+      button.setAttribute('aria-pressed', matches ? 'true' : 'false');
     });
   }
 
@@ -139,9 +140,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (!phoneDigits) {
-      testLink.href = '#';
+      testLink.removeAttribute('href');
       testLink.classList.add('is-disabled');
       testLink.setAttribute('aria-disabled', 'true');
+      testLink.setAttribute('tabindex', '-1');
       return;
     }
 
@@ -151,14 +153,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const siteName = testLink.dataset.siteName || 'Site';
       const siteUrl = testLink.dataset.siteUrl || window.location.origin;
       const resolved = rawMsg
-        .replace(/\{page_title\}/g, siteName)
-        .replace(/\{page_url\}/g, siteUrl);
+        .replace(/[\r\n]+/g, ' ')
+        .replace(/\{page_title\}/g, () => siteName)
+        .replace(/\{page_url\}/g, () => siteUrl);
       url += `?text=${encodeURIComponent(resolved)}`;
     }
 
     testLink.href = url;
     testLink.classList.remove('is-disabled');
     testLink.removeAttribute('aria-disabled');
+    testLink.removeAttribute('tabindex');
   }
 
   function updatePreview() {
@@ -218,17 +222,18 @@ document.addEventListener('DOMContentLoaded', () => {
       previewLabel.hidden = style !== 'pill';
     }
 
+    const isMobilePreview = viewport?.classList.contains('ec-preview-viewport--mobile') || false;
     if (previewTooltip) {
       previewTooltip.textContent = tooltipText;
-      previewTooltip.hidden = tooltipText === '';
-      previewTooltip.classList.toggle('is-hover-only', tooltipText !== '' && !tooltipAlwaysInput?.checked);
+      const showHoverOnly = tooltipText !== '' && !tooltipAlwaysInput?.checked;
+      previewTooltip.hidden = tooltipText === '' || (isMobilePreview && showHoverOnly);
+      previewTooltip.classList.toggle('is-hover-only', showHoverOnly);
     }
 
-    const phoneDigits = (phoneInput?.value || '').replace(/\D+/g, '').slice(0, 15);
+    const phoneDigits = (phoneInput?.value || '').replace(/\D+/g, '').replace(/^0+/, '').slice(0, 15);
     if (phoneWarn) {
-      phoneWarn.hidden = !(phoneDigits.length > 0 && phoneDigits.length < 12);
+      phoneWarn.hidden = !(phoneDigits.length > 0 && phoneDigits.length < 10);
     }
-    const isMobilePreview = viewport?.classList.contains('ec-preview-viewport--mobile') || false;
     const enabled = Boolean(enabledInput?.checked);
     const hiddenOnViewport = isMobilePreview ? !showMobileInput?.checked : !showDesktopInput?.checked;
 
@@ -324,10 +329,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     hexInput?.addEventListener('input', () => {
-      const expanded = expandHex(hexInput.value);
+      const raw = hexInput.value.trim();
+      const expanded = expandHex(raw);
       if (expanded && swatch) {
         swatch.value = expanded;
       }
+      hexInput.setAttribute('aria-invalid', raw !== '' && !expanded ? 'true' : 'false');
       updatePreview();
     });
   });
@@ -426,11 +433,12 @@ document.addEventListener('DOMContentLoaded', () => {
         ['z_index', document.getElementById('ec_z_index'), 10, 999999],
       ];
       numberClamps.forEach(([key, input, min, max]) => {
-        if (data[key] !== undefined && input) {
-          const val = Math.max(min, Math.min(max, Math.round(Number(data[key]))));
-          if (!Number.isNaN(val)) {
-            input.value = String(val);
-          }
+        const raw = data[key];
+        const isNum = typeof raw === 'number' && Number.isFinite(raw);
+        const isNumStr = typeof raw === 'string' && /^-?\d+(\.\d+)?$/.test(raw.trim());
+        if ((isNum || isNumStr) && input) {
+          const val = Math.max(min, Math.min(max, Math.round(Number(raw))));
+          input.value = String(val);
         }
       });
 
@@ -439,7 +447,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (typeof data.phone === 'string' && phoneInput) {
-        const cleanedPhone = data.phone.replace(/\D+/g, '').slice(0, 15);
+        const cleanedPhone = data.phone.replace(/\D+/g, '').replace(/^0+/, '').slice(0, 15);
         if (cleanedPhone !== '') {
           phoneInput.value = cleanedPhone;
         }
@@ -470,10 +478,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       ['enabled', 'tooltip_always', 'show_desktop', 'show_mobile', 'open_new_tab', 'hide_for_logged', 'track_events'].forEach((key) => {
-        if (data[key] !== undefined) {
+        if (typeof data[key] === 'boolean') {
           const checkbox = form.querySelector(`input[type="checkbox"][name$="[${key}]"]`);
           if (checkbox) {
-            checkbox.checked = Boolean(data[key]);
+            checkbox.checked = data[key];
           }
         }
       });
@@ -502,7 +510,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       showTransferStatus(transferWrap.getAttribute('data-msg-exported') || 'Settings exported to JSON.');
     });
 
@@ -519,6 +527,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const invalidMsg = transferWrap.getAttribute('data-msg-invalid') || 'Invalid Estro Chat JSON file.';
       try {
         const parsed = JSON.parse(await file.text());
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && typeof parsed.plugin === 'string' && parsed.plugin !== 'estro-chat') {
+          showTransferStatus(invalidMsg, true);
+          return;
+        }
         const candidate = (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.settings && typeof parsed.settings === 'object' && !Array.isArray(parsed.settings))
           ? parsed.settings
           : parsed;

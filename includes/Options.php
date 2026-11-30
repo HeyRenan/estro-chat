@@ -23,12 +23,12 @@ final class Options
      */
     public static function defaults(): array
     {
-        $defaults = [
+        $base = [
             'enabled'         => true,
             'phone'           => '',
             'message'         => '',
             'style'           => 'icon',
-            'button_label'    => 'Chat with us',
+            'button_label'    => '',
             'tooltip_text'    => '',
             'tooltip_always'  => false,
             'aria_label'      => '',
@@ -53,7 +53,9 @@ final class Options
             'custom_css'      => '',
         ];
 
-        return (array) apply_filters('estro_chat_defaults', $defaults);
+        $filtered = apply_filters('estro_chat_defaults', $base);
+
+        return is_array($filtered) ? array_merge($base, $filtered) : $base;
     }
 
     /**
@@ -67,7 +69,11 @@ final class Options
         $options = (is_array($saved) && $saved !== []) ? self::sanitize($saved) : self::defaults();
         $filtered = apply_filters('estro_chat_options', $options);
 
-        return is_array($filtered) ? self::sanitize($filtered) : $options;
+        if (is_array($filtered) && $filtered !== $options) {
+            return self::sanitize($filtered);
+        }
+
+        return $options;
     }
 
     /**
@@ -111,19 +117,22 @@ final class Options
             $excludedTypes = array_values(array_unique($excludedTypes));
         }
 
-        $eventName = mb_substr(sanitize_key(self::scalarString($input['event_name'] ?? null)), 0, 40);
+        $rawEvent = strtolower(self::scalarString($input['event_name'] ?? null));
+        $eventName = (string) preg_replace('/[^a-z0-9_]+/', '_', $rawEvent);
+        $eventName = (string) preg_replace('/^[^a-z]+/', '', $eventName);
+        $eventName = trim(mb_substr($eventName, 0, 40), '_');
         if ($eventName === '') {
             $eventName = (string) $defaults['event_name'];
         }
 
         return [
-            'enabled'         => !empty($input['enabled']),
+            'enabled'         => array_key_exists('enabled', $input) ? !empty($input['enabled']) : (bool) $defaults['enabled'],
             'phone'           => self::sanitizePhone(self::scalarString($input['phone'] ?? null)),
             'message'         => mb_substr(sanitize_textarea_field(self::scalarString($input['message'] ?? null)), 0, 500),
             'style'           => $style,
             'button_label'    => mb_substr(sanitize_text_field(self::scalarString($input['button_label'] ?? null)), 0, 40),
             'tooltip_text'    => mb_substr(sanitize_text_field(self::scalarString($input['tooltip_text'] ?? null)), 0, 80),
-            'tooltip_always'  => !empty($input['tooltip_always']),
+            'tooltip_always'  => array_key_exists('tooltip_always', $input) ? !empty($input['tooltip_always']) : (bool) $defaults['tooltip_always'],
             'aria_label'      => mb_substr(sanitize_text_field(self::scalarString($input['aria_label'] ?? null)), 0, 80),
             'position'        => $position,
             'shape'           => $shape,
@@ -133,26 +142,28 @@ final class Options
             'offset_y'        => $offsetY,
             'z_index'         => $zIndex,
             'animation'       => $animation,
-            'show_desktop'    => !empty($input['show_desktop']),
-            'show_mobile'     => !empty($input['show_mobile']),
+            'show_desktop'    => array_key_exists('show_desktop', $input) ? !empty($input['show_desktop']) : (bool) $defaults['show_desktop'],
+            'show_mobile'     => array_key_exists('show_mobile', $input) ? !empty($input['show_mobile']) : (bool) $defaults['show_mobile'],
             'delay_seconds'   => $delaySeconds,
-            'open_new_tab'    => !empty($input['open_new_tab']),
-            'hide_for_logged' => !empty($input['hide_for_logged']),
+            'open_new_tab'    => array_key_exists('open_new_tab', $input) ? !empty($input['open_new_tab']) : (bool) $defaults['open_new_tab'],
+            'hide_for_logged' => array_key_exists('hide_for_logged', $input) ? !empty($input['hide_for_logged']) : (bool) $defaults['hide_for_logged'],
             'visibility_mode' => $visibilityMode,
             'visibility_ids'  => implode(', ', $ids),
             'excluded_types'  => $excludedTypes,
-            'track_events'    => !empty($input['track_events']),
+            'track_events'    => array_key_exists('track_events', $input) ? !empty($input['track_events']) : (bool) $defaults['track_events'],
             'event_name'      => $eventName,
             'custom_css'      => self::sanitizeCss(self::scalarString($input['custom_css'] ?? null)),
         ];
     }
 
     /**
-     * Normalize phone number to E.164 digits only (max 15 digits).
+     * Normalize phone number to E.164 digits only (max 15 digits, no leading zeros).
      */
     public static function sanitizePhone(string $raw): string
     {
-        return substr((string) preg_replace('/\D+/', '', $raw), 0, 15);
+        $digits = ltrim((string) preg_replace('/\D+/', '', $raw), '0');
+
+        return substr($digits, 0, 15);
     }
 
     /**
@@ -166,10 +177,10 @@ final class Options
         $ids = [];
 
         foreach ($parts as $part) {
-            if ($part === '') {
+            if ($part === '' || !ctype_digit($part)) {
                 continue;
             }
-            $id = absint($part);
+            $id = (int) $part;
             if ($id > 0) {
                 $ids[] = $id;
             }
@@ -194,7 +205,8 @@ final class Options
         $message = trim(self::scalarString($options['message'] ?? null));
 
         if ($message !== '') {
-            $resolved = strtr($message, [
+            $normalized = trim((string) preg_replace('/[\r\n]+/', ' ', $message));
+            $resolved = strtr($normalized, [
                 '{page_title}' => $pageTitle,
                 '{page_url}'   => $pageUrl,
             ]);
@@ -221,18 +233,61 @@ final class Options
      */
     public static function sanitizeCss(string $css): string
     {
-        $clean = wp_strip_all_tags($css);
-        $clean = (string) preg_replace('/\/\*[\s\S]*?\*\//', '', $clean);
-        $clean = str_replace(['<', '>'], '', $clean);
+        $clean = mb_substr($css, 0, 10000);
+        $stripped = preg_replace('/<script\b[^>]*>[\s\S]*?<\/script>/i', '', $clean);
+        if (is_string($stripped)) {
+            $clean = $stripped;
+        }
+        $stripped = preg_replace('/<\/?\s*(?:style|script)\b[^>]*>/i', '', $clean);
+        if (is_string($stripped)) {
+            $clean = $stripped;
+        }
+        $stripped = preg_replace('/\/\*[\s\S]*?\*\//', '', $clean);
+        if (is_string($stripped)) {
+            $clean = $stripped;
+        }
+        $clean = str_replace('<', '', $clean);
 
         $pattern = '/<\/?\s*style|javascript\s*:|vbscript\s*:|data\s*:|expression\s*\(|@import\b|-moz-binding\s*:|behavior\s*:/i';
 
+        $decoded = self::decodeCssEscapes($clean);
+        if ($decoded !== $clean && preg_match($pattern, $decoded) === 1) {
+            $clean = $decoded;
+        }
+
         do {
             $previous = $clean;
-            $clean = (string) preg_replace($pattern, '', $clean);
+            $result = preg_replace($pattern, '', $clean);
+            if (!is_string($result)) {
+                break;
+            }
+            $clean = $result;
         } while ($clean !== $previous);
 
         return trim($clean);
+    }
+
+    private static function decodeCssEscapes(string $css): string
+    {
+        $decoded = preg_replace_callback(
+            '/\\\\([0-9a-fA-F]{1,6})\s?/',
+            static function (array $m): string {
+                $code = (int) hexdec($m[1]);
+                if ($code > 0 && $code <= 0x10FFFF && ($code < 0xD800 || $code > 0xDFFF)) {
+                    $char = mb_chr($code, 'UTF-8');
+                    if (is_string($char)) {
+                        return $char;
+                    }
+                }
+                return '';
+            },
+            $css
+        );
+
+        $step = is_string($decoded) ? $decoded : $css;
+        $unslashed = preg_replace('/\\\\([^\r\n])/', '$1', $step);
+
+        return is_string($unslashed) ? $unslashed : $step;
     }
 
     /**
@@ -275,7 +330,16 @@ final class Options
 
     private static function clampInt(mixed $value, int $min, int $max, int $fallback): int
     {
-        $int = is_scalar($value) ? absint($value) : $fallback;
+        if (!is_scalar($value)) {
+            return $fallback;
+        }
+
+        $str = trim((string) $value);
+        if ($str === '' || !is_numeric($str)) {
+            return $fallback;
+        }
+
+        $int = (int) $str;
 
         return max($min, min($max, $int));
     }
@@ -287,7 +351,12 @@ final class Options
 
     private static function normalizeHex(string $value, string $fallback): string
     {
-        $sanitized = sanitize_hex_color(trim($value));
+        $trimmed = trim($value);
+        if ($trimmed !== '' && preg_match('/^([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/', $trimmed) === 1) {
+            $trimmed = '#' . $trimmed;
+        }
+
+        $sanitized = sanitize_hex_color($trimmed);
 
         if (!is_string($sanitized) || $sanitized === '') {
             return $fallback;

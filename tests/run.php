@@ -27,9 +27,19 @@ ec_assert($defaults['style'] === 'icon', 'default style is icon');
 ec_assert($defaults['bg_color'] === '#15803d', 'default bg_color is #15803d');
 ec_assert($defaults['track_events'] === true, 'default track_events is true');
 
+$partialSaved = Options::sanitize(['phone' => '5511999999999']);
+ec_assert(
+    $partialSaved['enabled'] === true
+    && $partialSaved['show_desktop'] === true
+    && $partialSaved['show_mobile'] === true
+    && $partialSaved['open_new_tab'] === true
+    && $partialSaved['track_events'] === true,
+    'partial option array preserves true defaults'
+);
+
 $sanitized = Options::sanitize([
     'enabled'         => 1,
-    'phone'           => '+55 (11) 99999-1234 ext 999',
+    'phone'           => '00 +55 (11) 99999-1234 ext 999',
     'message'         => '<script>alert(1)</script>Hi {page_title}',
     'style'           => ['array-attack'],
     'button_label'    => str_repeat('x', 60),
@@ -42,22 +52,22 @@ $sanitized = Options::sanitize([
     'size'            => 120,
     'offset_x'        => 2,
     'offset_y'        => 999,
-    'z_index'         => 1,
+    'z_index'         => '',
     'animation'       => 'pulse',
     'show_desktop'    => 1,
     'show_mobile'     => 0,
-    'delay_seconds'   => 99,
+    'delay_seconds'   => -5,
     'open_new_tab'    => 0,
     'hide_for_logged' => 1,
     'visibility_mode' => 'exclude',
-    'visibility_ids'  => '12, abc, -5, 12, 48; 105',
+    'visibility_ids'  => '12, abc, -5, 12abc, 12, 48; 105',
     'excluded_types'  => ['product', 'BAD TYPE!', 'product'],
     'track_events'    => 1,
-    'event_name'      => 'WA Click!',
-    'custom_css'      => '</style><script>alert(1)</script>@import url(x); .estro-chat__btn { opacity: 0.9; }',
+    'event_name'      => 'WA-Click 1!',
+    'custom_css'      => '</style><script>alert(1)</script>@import url(x); .estro-chat > .estro-chat__btn { opacity: 0.9; }',
 ]);
 
-ec_assert($sanitized['phone'] === '551199999123499', 'phone strips non-digits and caps at 15 chars');
+ec_assert($sanitized['phone'] === '551199999123499', 'phone strips leading zeros, non-digits, and caps at 15 chars');
 ec_assert(!str_contains($sanitized['message'], '<script>'), 'message strips script tags');
 ec_assert($sanitized['style'] === 'icon', 'non-scalar style falls back to icon');
 ec_assert(mb_strlen($sanitized['button_label']) === 40, 'button_label capped at 40 chars');
@@ -69,28 +79,30 @@ ec_assert($sanitized['bg_color'] === '#00ff00', '3-char hex expands to 6-char he
 ec_assert($sanitized['size'] === 76, 'size clamped to max 76');
 ec_assert($sanitized['offset_x'] === 8, 'offset_x clamped to min 8');
 ec_assert($sanitized['offset_y'] === 160, 'offset_y clamped to max 160');
-ec_assert($sanitized['z_index'] === 10, 'z_index clamped to min 10');
+ec_assert($sanitized['z_index'] === 9990, 'empty z_index falls back to 9990');
 ec_assert($sanitized['animation'] === 'pulse', 'valid animation preserved');
 ec_assert($sanitized['show_mobile'] === false, 'show_mobile false preserved');
-ec_assert($sanitized['delay_seconds'] === 30, 'delay_seconds clamped to max 30');
+ec_assert($sanitized['delay_seconds'] === 0, 'negative delay_seconds clamps to min 0');
 ec_assert($sanitized['open_new_tab'] === false, 'open_new_tab false preserved');
 ec_assert($sanitized['hide_for_logged'] === true, 'hide_for_logged true preserved');
-ec_assert($sanitized['visibility_ids'] === '12, 5, 48, 105', 'visibility_ids normalized and deduplicated');
+ec_assert($sanitized['visibility_ids'] === '12, 48, 105', 'visibility_ids rejects negative/dirty tokens and deduplicates');
 ec_assert($sanitized['excluded_types'] === ['product', 'badtype'], 'excluded_types sanitized and deduplicated');
-ec_assert($sanitized['event_name'] === 'waclick', 'event_name sanitized via sanitize_key');
+ec_assert($sanitized['event_name'] === 'wa_click_1', 'event_name normalized to GA4-safe identifier');
 ec_assert(Options::sanitize(['event_name' => '!!!'])['event_name'] === 'whatsapp_click', 'empty sanitized event_name falls back to default');
 ec_assert(stripos($sanitized['custom_css'], '</style') === false && stripos($sanitized['custom_css'], '@import') === false, 'custom_css strips unsafe tags and @import');
+ec_assert(str_contains($sanitized['custom_css'], '.estro-chat > .estro-chat__btn'), 'custom_css preserves child combinator >');
 
-// 2. Iterative CSS sanitization against nested/comment bypasses
-$cssBypass = '/* comment */ <style> javajavascript:script:alert(1) expreexpression(ssion(1) behavbehavior:ior:url(x) -moz-bind-moz-binding:ing:url(x) data:text/html .estro-chat__btn { border-radius: 8px; }';
+// 2. Iterative CSS sanitization against nested/comment/escape bypasses
+$cssBypass = '/* comment */ <style> @\69mport url(x); javajavascript:script:alert(1) expreexpression(ssion(1) behavbehavior:ior:url(x) -moz-bind-moz-binding:ing:url(x) data:text/html .estro-chat > .estro-chat__btn { border-radius: 8px; }';
 $cleanCss = Options::sanitizeCss($cssBypass);
 ec_assert(stripos($cleanCss, 'javascript:') === false, 'iterative sanitizeCss blocks nested javascript:');
 ec_assert(stripos($cleanCss, 'expression(') === false, 'iterative sanitizeCss blocks nested expression(');
 ec_assert(stripos($cleanCss, 'behavior:') === false, 'iterative sanitizeCss blocks nested behavior:');
 ec_assert(stripos($cleanCss, '-moz-binding:') === false, 'iterative sanitizeCss blocks nested -moz-binding:');
 ec_assert(stripos($cleanCss, 'data:') === false, 'sanitizeCss blocks data:');
-ec_assert(!str_contains($cleanCss, '<') && !str_contains($cleanCss, '>'), 'sanitizeCss strips angle brackets');
-ec_assert(str_contains($cleanCss, '.estro-chat__btn { border-radius: 8px; }'), 'sanitizeCss preserves valid CSS');
+ec_assert(stripos($cleanCss, '@import') === false, 'sanitizeCss blocks CSS hex-escaped @import');
+ec_assert(!str_contains($cleanCss, '<'), 'sanitizeCss strips < angle bracket');
+ec_assert(str_contains($cleanCss, '.estro-chat > .estro-chat__btn { border-radius: 8px; }'), 'sanitizeCss preserves valid CSS and >');
 
 // 3. WCAG 2.1 contrast calculation
 ec_assert(Options::contrastColor('#15803d') === '#ffffff', 'deep WhatsApp green gets white foreground');
@@ -107,13 +119,13 @@ ec_assert(
     'plain phone produces clean wa.me URL'
 );
 $builtUrl = Options::buildWhatsAppUrl(
-    ['phone' => '5511988887777', 'message' => 'Hi from {page_title} ({page_url})'],
+    ['phone' => '5511988887777', 'message' => "Hi from {page_title}\n({page_url})"],
     'Pricing & Plans',
     'https://example.test/pricing/'
 );
 ec_assert(
     $builtUrl === 'https://wa.me/5511988887777?text=Hi%20from%20Pricing%20%26%20Plans%20%28https%3A%2F%2Fexample.test%2Fpricing%2F%29',
-    'buildWhatsAppUrl substitutes placeholders and rawurlencodes text'
+    'buildWhatsAppUrl normalizes line breaks, substitutes placeholders, and rawurlencodes text'
 );
 
 $GLOBALS['ec_test_filters']['estro_chat_whatsapp_url'][] = static fn (string $u): string => $u . '&source=test';
@@ -163,10 +175,13 @@ $GLOBALS['ec_test_post_type'] = 'product';
 ec_assert($renderer->shouldRender(array_merge($baseOpts, ['excluded_types' => ['product']])) === false, 'hidden on excluded post type');
 $GLOBALS['ec_test_post_type'] = 'page';
 
-$GLOBALS['ec_test_queried_id'] = 42;
+$GLOBALS['ec_test_queried_object'] = new WP_Post(42, 'page');
 ec_assert($renderer->shouldRender(array_merge($baseOpts, ['visibility_mode' => 'exclude', 'visibility_ids' => '10, 42'])) === false, 'exclude IDs hides matching page');
 ec_assert($renderer->shouldRender(array_merge($baseOpts, ['visibility_mode' => 'include', 'visibility_ids' => '10, 42'])) === true, 'include IDs allows matching page');
 ec_assert($renderer->shouldRender(array_merge($baseOpts, ['visibility_mode' => 'include', 'visibility_ids' => '10, 99'])) === false, 'include IDs hides non-matching page');
+$GLOBALS['ec_test_queried_object'] = (object) ['term_id' => 42];
+ec_assert($renderer->shouldRender(array_merge($baseOpts, ['visibility_mode' => 'exclude', 'visibility_ids' => '10, 42'])) === true, 'exclude post ID 42 does not hide taxonomy term ID 42');
+$GLOBALS['ec_test_queried_object'] = null;
 $GLOBALS['ec_test_queried_id'] = 0;
 $GLOBALS['ec_test_is_singular'] = false;
 
@@ -216,10 +231,16 @@ $GLOBALS['ec_test_filters']['estro_chat_css_vars'][] = static function (array $v
 };
 $renderer->enqueueAssets();
 $inlineCss = $GLOBALS['ec_test_inline_styles']['estro-chat-styles'] ?? '';
+ec_assert(str_starts_with($inlineCss, '.estro-chat{'), 'CSS custom vars scoped to .estro-chat');
 ec_assert(isset($GLOBALS['ec_test_enqueued_scripts']['estro-chat-script']), 'JS enqueued when delay > 0 or track_events enabled');
 ec_assert(!str_contains($inlineCss, 'evil-key'), 'invalid CSS var keys dropped');
 ec_assert(stripos($inlineCss, '</style') === false, 'CSS var values cannot break out of style tag');
 $GLOBALS['ec_test_filters'] = [];
+
+ob_start();
+$renderer->renderNoscriptFallback();
+$noscriptHeadHtml = ob_get_clean();
+ec_assert(str_contains($noscriptHeadHtml, '<noscript><style>.estro-chat--delayed{'), 'delay noscript fallback rendered in wp_head');
 
 $GLOBALS['ec_test_is_singular'] = false;
 $GLOBALS['wp'] = (object) ['request' => 'pricing'];
@@ -234,10 +255,11 @@ ec_assert(str_contains($buttonHtml, 'estro-chat--pill'), 'pill style class rende
 ec_assert(str_contains($buttonHtml, 'estro-chat--anim-float'), 'float animation class rendered');
 ec_assert(str_contains($buttonHtml, 'estro-chat--hide-mobile'), 'hide-mobile class rendered');
 ec_assert(str_contains($buttonHtml, 'estro-chat--tooltip-always'), 'tooltip-always class rendered');
-ec_assert(str_contains($buttonHtml, 'estro-chat--delayed') && str_contains($buttonHtml, 'data-delay="3" aria-hidden="true"'), 'delay class, attribute, and aria-hidden rendered');
-ec_assert(str_contains($buttonHtml, '<noscript><style>.estro-chat--delayed{'), 'delay noscript fallback rendered');
+ec_assert(str_contains($buttonHtml, 'estro-chat--delayed') && str_contains($buttonHtml, 'data-delay="3"') && !str_contains($buttonHtml, 'aria-hidden="true" data-track'), 'delay class and attribute rendered without aria-hidden wrapper trap');
+ec_assert(!str_contains($buttonHtml, '<noscript><style>'), 'button HTML in body does not emit raw noscript style');
 ec_assert(str_contains($buttonHtml, 'data-track="1"') && str_contains($buttonHtml, 'data-event="wa_lead"'), 'tracking attributes rendered');
-ec_assert(str_contains($buttonHtml, '<span class="estro-chat__tooltip">Online now</span>'), 'tooltip escaped and rendered');
+ec_assert(str_contains($buttonHtml, '<span id="estro-chat-tooltip" role="tooltip" class="estro-chat__tooltip">Online now</span>'), 'tooltip role and id rendered');
+ec_assert(str_contains($buttonHtml, 'aria-describedby="estro-chat-tooltip"'), 'button references tooltip via aria-describedby');
 ec_assert(str_contains($buttonHtml, '<span class="estro-chat__label">Talk &amp; &quot;Buy&quot;</span>'), 'pill label escaped and rendered');
 ec_assert(str_contains($buttonHtml, 'aria-label="Talk &amp; &quot;Buy&quot; — WhatsApp"'), 'pill default aria-label includes WhatsApp context');
 ec_assert(str_contains($buttonHtml, rawurlencode('Plans – Demo & Co')), 'document title HTML entities decoded before URL encoding');
@@ -288,7 +310,7 @@ $phpFiles = [
 ];
 foreach ($phpFiles as $file) {
     $src = (string) file_get_contents($file);
-    preg_match_all("/(?:__|esc_html__|esc_attr__|esc_html_e|esc_attr_e)\(\s*'([^']+)'\s*,\s*'estro-chat'\s*\)/", $src, $matches);
+    preg_match_all("/(?:__|esc_html__|esc_attr__|esc_html_e|esc_attr_e)\(\s*'((?:[^'\\\\]|\\\\.)*)'\s*,\s*'estro-chat'\s*\)/", $src, $matches);
     foreach ($matches[1] as $msgid) {
         $normalized = str_replace("\\'", "'", $msgid);
         $potEscaped = str_replace('"', '\"', $normalized);

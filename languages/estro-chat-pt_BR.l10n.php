@@ -93,6 +93,8 @@ return [
         'Button is currently disabled.'                                 => 'O botão está desativado no momento.',
         'Enter a WhatsApp number to show on site.'                      => 'Informe um número de WhatsApp para exibir no site.',
         'Hidden on this viewport.'                                      => 'Oculto nesta largura de tela.',
+        'Letters, numbers, and underscores only (GA4 format, e.g. whatsapp_click).' => 'Somente letras, números e sublinhados (formato GA4, ex.: whatsapp_click).',
+        '%s — WhatsApp'                                                 => '%s — WhatsApp',
         'Chat on WhatsApp'                                              => 'Conversar no WhatsApp',
     ],
 ];
