@@ -26,6 +26,7 @@ define('ESTRO_CHAT_DIR', plugin_dir_path(__FILE__));
 define('ESTRO_CHAT_URL', plugin_dir_url(__FILE__));
 define('ESTRO_CHAT_OPTION', 'estro_chat_settings');
 
+require_once ESTRO_CHAT_DIR . 'includes/Styles.php';
 require_once ESTRO_CHAT_DIR . 'includes/Options.php';
 require_once ESTRO_CHAT_DIR . 'includes/AdminPage.php';
 require_once ESTRO_CHAT_DIR . 'includes/ButtonRenderer.php';

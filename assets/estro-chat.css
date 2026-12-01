@@ -131,7 +131,7 @@
 .estro-chat--tooltip-always .estro-chat__tooltip {
   opacity: 1;
   visibility: visible;
-  transform: translateX(0);
+  transform: none;
 }
 
 .estro-chat--tooltip-dismissed .estro-chat__tooltip {
@@ -187,6 +187,36 @@
 
   .estro-chat:not(.estro-chat--tooltip-always) .estro-chat__tooltip {
     display: none;
+  }
+
+  .estro-chat--pill.estro-chat--tooltip-always {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .estro-chat--right.estro-chat--pill.estro-chat--tooltip-always {
+    align-items: flex-end;
+  }
+
+  .estro-chat--left.estro-chat--pill.estro-chat--tooltip-always {
+    align-items: flex-start;
+  }
+
+  [dir="rtl"] .estro-chat--right.estro-chat--pill.estro-chat--tooltip-always {
+    align-items: flex-start;
+  }
+
+  [dir="rtl"] .estro-chat--left.estro-chat--pill.estro-chat--tooltip-always {
+    align-items: flex-end;
+  }
+
+  .estro-chat--pill.estro-chat--tooltip-always .estro-chat__tooltip {
+    max-width: min(260px, calc(100vw - 2 * var(--ec-offset-x, 20px)));
+    transform: translateY(4px);
+  }
+
+  .estro-chat--pill.estro-chat--tooltip-always .estro-chat__label {
+    max-width: calc(100vw - 2 * var(--ec-offset-x, 20px) - 76px);
   }
 }
 

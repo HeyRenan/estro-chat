@@ -7,6 +7,7 @@ require_once __DIR__ . '/bootstrap.php';
 use EstroChat\AdminPage;
 use EstroChat\ButtonRenderer;
 use EstroChat\Options;
+use EstroChat\Styles;
 
 $assertions = 0;
 
@@ -299,7 +300,15 @@ foreach ($presets as $slug => $preset) {
     ec_assert(sanitize_hex_color($preset['bg_color']) !== null, "preset {$slug} valid bg_color");
 }
 
-// 9. Translation parity: every string in AdminPage & ButtonRenderer exists in top-level pt_BR messages and POT
+// 9. Translation parity & Styles helper
+$builtCss = Styles::buildInlineVars('.estro-chat', ['--ec-bg' => '#15803d', 'evil-key' => '1'], '/* c */ .a > .b { color: red; }');
+ec_assert(
+    str_starts_with($builtCss, '.estro-chat{--ec-bg: #15803d;}')
+    && !str_contains($builtCss, 'evil-key')
+    && str_contains($builtCss, '.a > .b { color: red; }'),
+    'Styles::buildInlineVars scopes valid vars and appends sanitized custom CSS'
+);
+
 $l10n = require dirname(__DIR__) . '/languages/estro-chat-pt_BR.l10n.php';
 $messages = $l10n['messages'] ?? [];
 $potContent = (string) file_get_contents(dirname(__DIR__) . '/languages/estro-chat.pot');

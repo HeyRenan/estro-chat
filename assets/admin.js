@@ -1,4 +1,5 @@
-document.addEventListener('DOMContentLoaded', () => {
+(() => {
+  function initEstroChatAdmin() {
   function contrastColor(hex, light = '#ffffff', dark = '#0f172a') {
     const clean = (hex || '').replace('#', '').trim();
     const full = clean.length === 3
@@ -568,4 +569,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   updatePreview();
-});
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initEstroChatAdmin, { once: true });
+  } else {
+    initEstroChatAdmin();
+  }
+})();

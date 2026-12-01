@@ -83,7 +83,7 @@ final class ButtonRenderer
         );
 
         $bg = (string) $options['bg_color'];
-        $fg = Options::contrastColor($bg);
+        $fg = Styles::contrastColor($bg);
         $border = $fg === '#ffffff' ? 'rgb(255 255 255 / 0.16)' : 'rgb(15 23 42 / 0.12)';
 
         $vars = [
@@ -102,22 +102,7 @@ final class ButtonRenderer
             $vars = $filteredVars;
         }
 
-        $declarations = '';
-        foreach ($vars as $prop => $val) {
-            if (!is_string($prop) || !preg_match('/^--[a-zA-Z0-9-]+$/', $prop) || !is_scalar($val)) {
-                continue;
-            }
-            $safeVal = str_replace(['<', '>', '{', '}', ';'], '', Options::sanitizeCss((string) $val));
-            if ($safeVal !== '') {
-                $declarations .= $prop . ': ' . $safeVal . ';';
-            }
-        }
-
-        $inlineCss = '.estro-chat{' . $declarations . '}';
-
-        if (!empty($options['custom_css'])) {
-            $inlineCss .= "\n" . Options::sanitizeCss((string) $options['custom_css']);
-        }
+        $inlineCss = Styles::buildInlineVars('.estro-chat', $vars, (string) ($options['custom_css'] ?? ''));
 
         wp_add_inline_style('estro-chat-styles', $inlineCss);
 

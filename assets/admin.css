@@ -655,7 +655,7 @@
 }
 
 .ec-preview-viewport--mobile .ec-preview {
-  width: 320px;
+  width: min(320px, 100%);
   min-height: 480px;
   border-radius: 14px;
   box-shadow: 0 12px 28px rgb(15 23 42 / 0.16);
@@ -811,6 +811,7 @@
 .ec-widget {
   position: absolute;
   bottom: var(--ec-offset-y, 20px);
+  max-width: calc(100% - 2 * var(--ec-offset-x, 20px));
   display: flex;
   align-items: center;
   gap: 10px;
@@ -860,6 +861,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  max-width: 100%;
   min-width: var(--ec-size, 56px);
   height: var(--ec-size, 56px);
   border-radius: var(--ec-radius, 999px);
@@ -885,6 +887,25 @@
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ec-preview-viewport--mobile .ec-widget--pill {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ec-preview-viewport--mobile .ec-widget--right.ec-widget--pill {
+  align-items: flex-end;
+}
+
+.ec-preview-viewport--mobile .ec-widget--left.ec-widget--pill {
+  align-items: flex-start;
+}
+
+.ec-preview-viewport--mobile .ec-widget--pill .ec-widget__tooltip {
+  max-width: 100%;
 }
 
 .ec-widget__label[hidden] {

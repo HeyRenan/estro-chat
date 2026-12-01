@@ -99,12 +99,6 @@ final class Options
             (string) $defaults['visibility_mode']
         );
 
-        $size = self::clampInt($input['size'] ?? null, 44, 76, (int) $defaults['size']);
-        $offsetX = self::clampInt($input['offset_x'] ?? null, 8, 80, (int) $defaults['offset_x']);
-        $offsetY = self::clampInt($input['offset_y'] ?? null, 8, 160, (int) $defaults['offset_y']);
-        $zIndex = self::clampInt($input['z_index'] ?? null, 10, 999999, (int) $defaults['z_index']);
-        $delaySeconds = self::clampInt($input['delay_seconds'] ?? null, 0, 30, (int) $defaults['delay_seconds']);
-
         $ids = self::parseIdList(self::scalarString($input['visibility_ids'] ?? null));
         $excludedTypes = [];
         if (isset($input['excluded_types']) && is_array($input['excluded_types'])) {
@@ -126,33 +120,33 @@ final class Options
         }
 
         return [
-            'enabled'         => array_key_exists('enabled', $input) ? !empty($input['enabled']) : (bool) $defaults['enabled'],
+            'enabled'         => self::sanitizeBool($input, 'enabled', (bool) $defaults['enabled']),
             'phone'           => self::sanitizePhone(self::scalarString($input['phone'] ?? null)),
-            'message'         => mb_substr(sanitize_textarea_field(self::scalarString($input['message'] ?? null)), 0, 500),
+            'message'         => self::sanitizeTextarea($input['message'] ?? null, 500),
             'style'           => $style,
-            'button_label'    => mb_substr(sanitize_text_field(self::scalarString($input['button_label'] ?? null)), 0, 40),
-            'tooltip_text'    => mb_substr(sanitize_text_field(self::scalarString($input['tooltip_text'] ?? null)), 0, 80),
-            'tooltip_always'  => array_key_exists('tooltip_always', $input) ? !empty($input['tooltip_always']) : (bool) $defaults['tooltip_always'],
-            'aria_label'      => mb_substr(sanitize_text_field(self::scalarString($input['aria_label'] ?? null)), 0, 80),
+            'button_label'    => self::sanitizeText($input['button_label'] ?? null, 40),
+            'tooltip_text'    => self::sanitizeText($input['tooltip_text'] ?? null, 80),
+            'tooltip_always'  => self::sanitizeBool($input, 'tooltip_always', (bool) $defaults['tooltip_always']),
+            'aria_label'      => self::sanitizeText($input['aria_label'] ?? null, 80),
             'position'        => $position,
             'shape'           => $shape,
-            'bg_color'        => self::normalizeHex(self::scalarString($input['bg_color'] ?? null), (string) $defaults['bg_color']),
-            'size'            => $size,
-            'offset_x'        => $offsetX,
-            'offset_y'        => $offsetY,
-            'z_index'         => $zIndex,
+            'bg_color'        => Styles::normalizeHex(self::scalarString($input['bg_color'] ?? null), (string) $defaults['bg_color']),
+            'size'            => self::clampInt($input['size'] ?? null, 44, 76, (int) $defaults['size']),
+            'offset_x'        => self::clampInt($input['offset_x'] ?? null, 8, 80, (int) $defaults['offset_x']),
+            'offset_y'        => self::clampInt($input['offset_y'] ?? null, 8, 160, (int) $defaults['offset_y']),
+            'z_index'         => self::clampInt($input['z_index'] ?? null, 10, 999999, (int) $defaults['z_index']),
             'animation'       => $animation,
-            'show_desktop'    => array_key_exists('show_desktop', $input) ? !empty($input['show_desktop']) : (bool) $defaults['show_desktop'],
-            'show_mobile'     => array_key_exists('show_mobile', $input) ? !empty($input['show_mobile']) : (bool) $defaults['show_mobile'],
-            'delay_seconds'   => $delaySeconds,
-            'open_new_tab'    => array_key_exists('open_new_tab', $input) ? !empty($input['open_new_tab']) : (bool) $defaults['open_new_tab'],
-            'hide_for_logged' => array_key_exists('hide_for_logged', $input) ? !empty($input['hide_for_logged']) : (bool) $defaults['hide_for_logged'],
+            'show_desktop'    => self::sanitizeBool($input, 'show_desktop', (bool) $defaults['show_desktop']),
+            'show_mobile'     => self::sanitizeBool($input, 'show_mobile', (bool) $defaults['show_mobile']),
+            'delay_seconds'   => self::clampInt($input['delay_seconds'] ?? null, 0, 30, (int) $defaults['delay_seconds']),
+            'open_new_tab'    => self::sanitizeBool($input, 'open_new_tab', (bool) $defaults['open_new_tab']),
+            'hide_for_logged' => self::sanitizeBool($input, 'hide_for_logged', (bool) $defaults['hide_for_logged']),
             'visibility_mode' => $visibilityMode,
             'visibility_ids'  => implode(', ', $ids),
             'excluded_types'  => $excludedTypes,
-            'track_events'    => array_key_exists('track_events', $input) ? !empty($input['track_events']) : (bool) $defaults['track_events'],
+            'track_events'    => self::sanitizeBool($input, 'track_events', (bool) $defaults['track_events']),
             'event_name'      => $eventName,
-            'custom_css'      => self::sanitizeCss(self::scalarString($input['custom_css'] ?? null)),
+            'custom_css'      => Styles::sanitizeCss(self::scalarString($input['custom_css'] ?? null)),
         ];
     }
 
@@ -228,94 +222,32 @@ final class Options
         };
     }
 
-    /**
-     * Strip HTML tags, comments, and unsafe CSS directives iteratively.
-     */
     public static function sanitizeCss(string $css): string
     {
-        $clean = mb_substr($css, 0, 10000);
-        $stripped = preg_replace('/<script\b[^>]*>[\s\S]*?<\/script>/i', '', $clean);
-        if (is_string($stripped)) {
-            $clean = $stripped;
-        }
-        $stripped = preg_replace('/<\/?\s*(?:style|script)\b[^>]*>/i', '', $clean);
-        if (is_string($stripped)) {
-            $clean = $stripped;
-        }
-        $stripped = preg_replace('/\/\*[\s\S]*?\*\//', '', $clean);
-        if (is_string($stripped)) {
-            $clean = $stripped;
-        }
-        $clean = str_replace('<', '', $clean);
-
-        $pattern = '/<\/?\s*style|javascript\s*:|vbscript\s*:|data\s*:|expression\s*\(|@import\b|-moz-binding\s*:|behavior\s*:/i';
-
-        $decoded = self::decodeCssEscapes($clean);
-        if ($decoded !== $clean && preg_match($pattern, $decoded) === 1) {
-            $clean = $decoded;
-        }
-
-        do {
-            $previous = $clean;
-            $result = preg_replace($pattern, '', $clean);
-            if (!is_string($result)) {
-                break;
-            }
-            $clean = $result;
-        } while ($clean !== $previous);
-
-        return trim($clean);
+        return Styles::sanitizeCss($css);
     }
 
-    private static function decodeCssEscapes(string $css): string
+    public static function contrastColor(string $hexColor, string $light = '#ffffff', string $dark = '#0f172a'): string
     {
-        $decoded = preg_replace_callback(
-            '/\\\\([0-9a-fA-F]{1,6})\s?/',
-            static function (array $m): string {
-                $code = (int) hexdec($m[1]);
-                if ($code > 0 && $code <= 0x10FFFF && ($code < 0xD800 || $code > 0xDFFF)) {
-                    $char = mb_chr($code, 'UTF-8');
-                    if (is_string($char)) {
-                        return $char;
-                    }
-                }
-                return '';
-            },
-            $css
-        );
-
-        $step = is_string($decoded) ? $decoded : $css;
-        $unslashed = preg_replace('/\\\\([^\r\n])/', '$1', $step);
-
-        return is_string($unslashed) ? $unslashed : $step;
+        return Styles::contrastColor($hexColor, $light, $dark);
     }
 
     /**
-     * Pick light or dark foreground hex color using WCAG 2.1 relative luminance.
+     * @param array<mixed, mixed> $input
      */
-    public static function contrastColor(string $hexColor, string $light = '#ffffff', string $dark = '#0f172a'): string
+    private static function sanitizeBool(array $input, string $key, bool $default): bool
     {
-        $expanded = self::normalizeHex($hexColor, '');
+        return array_key_exists($key, $input) ? !empty($input[$key]) : $default;
+    }
 
-        if ($expanded === '') {
-            return $dark;
-        }
+    private static function sanitizeText(mixed $value, int $maxLen): string
+    {
+        return mb_substr(sanitize_text_field(self::scalarString($value)), 0, $maxLen);
+    }
 
-        $clean = ltrim($expanded, '#');
-        $channels = [
-            hexdec(substr($clean, 0, 2)) / 255,
-            hexdec(substr($clean, 2, 2)) / 255,
-            hexdec(substr($clean, 4, 2)) / 255,
-        ];
-
-        $linear = array_map(
-            static fn (float $c): float => $c <= 0.04045 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4,
-            $channels
-        );
-
-        $luminance = 0.2126 * $linear[0] + 0.7152 * $linear[1] + 0.0722 * $linear[2];
-
-        return $luminance < 0.198 ? $light : $dark;
+    private static function sanitizeTextarea(mixed $value, int $maxLen): string
+    {
+        return mb_substr(sanitize_textarea_field(self::scalarString($value)), 0, $maxLen);
     }
 
     /**
@@ -339,34 +271,11 @@ final class Options
             return $fallback;
         }
 
-        $int = (int) $str;
-
-        return max($min, min($max, $int));
+        return max($min, min($max, (int) $str));
     }
 
     private static function scalarString(mixed $value, string $fallback = ''): string
     {
         return is_scalar($value) ? (string) $value : $fallback;
-    }
-
-    private static function normalizeHex(string $value, string $fallback): string
-    {
-        $trimmed = trim($value);
-        if ($trimmed !== '' && preg_match('/^([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/', $trimmed) === 1) {
-            $trimmed = '#' . $trimmed;
-        }
-
-        $sanitized = sanitize_hex_color($trimmed);
-
-        if (!is_string($sanitized) || $sanitized === '') {
-            return $fallback;
-        }
-
-        $clean = ltrim($sanitized, '#');
-        if (strlen($clean) === 3) {
-            return strtolower('#' . $clean[0] . $clean[0] . $clean[1] . $clean[1] . $clean[2] . $clean[2]);
-        }
-
-        return strtolower($sanitized);
     }
 }
