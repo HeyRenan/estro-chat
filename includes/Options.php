@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EstroChat;
+namespace SutilChat;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -50,10 +50,9 @@ final class Options
             'excluded_types'  => [],
             'track_events'    => true,
             'event_name'      => 'whatsapp_click',
-            'custom_css'      => '',
         ];
 
-        $filtered = apply_filters('estro_chat_defaults', $base);
+        $filtered = apply_filters('sutil_chat_defaults', $base);
 
         return is_array($filtered) ? array_merge($base, $filtered) : $base;
     }
@@ -65,9 +64,9 @@ final class Options
      */
     public static function get(): array
     {
-        $saved = get_option(ESTRO_CHAT_OPTION, null);
+        $saved = get_option(SUTIL_CHAT_OPTION, null);
         $options = (is_array($saved) && $saved !== []) ? self::sanitize($saved) : self::defaults();
-        $filtered = apply_filters('estro_chat_options', $options);
+        $filtered = apply_filters('sutil_chat_options', $options);
 
         if (is_array($filtered) && $filtered !== $options) {
             return self::sanitize($filtered);
@@ -146,7 +145,6 @@ final class Options
             'excluded_types'  => $excludedTypes,
             'track_events'    => self::sanitizeBool($input, 'track_events', (bool) $defaults['track_events']),
             'event_name'      => $eventName,
-            'custom_css'      => Styles::sanitizeCss(self::scalarString($input['custom_css'] ?? null)),
         ];
     }
 
@@ -207,7 +205,7 @@ final class Options
             $url .= '?text=' . rawurlencode($resolved);
         }
 
-        return (string) apply_filters('estro_chat_whatsapp_url', $url, $options, $pageTitle, $pageUrl);
+        return (string) apply_filters('sutil_chat_whatsapp_url', $url, $options, $pageTitle, $pageUrl);
     }
 
     /**
@@ -220,11 +218,6 @@ final class Options
             'square'  => '4px',
             default   => '999px',
         };
-    }
-
-    public static function sanitizeCss(string $css): string
-    {
-        return Styles::sanitizeCss($css);
     }
 
     public static function contrastColor(string $hexColor, string $light = '#ffffff', string $dark = '#0f172a'): string

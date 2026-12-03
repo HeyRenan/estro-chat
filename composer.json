@@ -1,11 +1,11 @@
 {
-  "name": "heyrenan/estro-chat",
+  "name": "heyrenan/sutil-chat",
   "description": "Lightweight, zero-dependency floating WhatsApp button with live preview, smart page rules, WCAG auto-contrast, and GA4/GTM click tracking.",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",
-  "homepage": "https://github.com/HeyRenan/estro-chat",
+  "homepage": "https://github.com/HeyRenan/sutil-chat",
   "keywords": [
-    "estro",
+    "sutil",
     "wordpress",
     "wordpress-plugin",
     "whatsapp",
@@ -19,8 +19,8 @@
     }
   ],
   "support": {
-    "issues": "https://github.com/HeyRenan/estro-chat/issues",
-    "source": "https://github.com/HeyRenan/estro-chat"
+    "issues": "https://github.com/HeyRenan/sutil-chat/issues",
+    "source": "https://github.com/HeyRenan/sutil-chat"
   },
   "require": {
     "php": ">=8.1"

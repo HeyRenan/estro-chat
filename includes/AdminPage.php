@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EstroChat;
+namespace SutilChat;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -10,9 +10,9 @@ if (!defined('ABSPATH')) {
 
 final class AdminPage
 {
-    private const PAGE_SLUG = 'estro-chat';
-    private const OPTION_GROUP = 'estro_chat_settings_group';
-    private const RESET_ACTION = 'estro_chat_reset';
+    private const PAGE_SLUG = 'sutil-chat';
+    private const OPTION_GROUP = 'sutil_chat_settings_group';
+    private const RESET_ACTION = 'sutil_chat_reset';
 
     public function register(): void
     {
@@ -20,7 +20,7 @@ final class AdminPage
         add_action('admin_init', [$this, 'registerSettings']);
         add_action('admin_enqueue_scripts', [$this, 'enqueueAssets']);
         add_action('admin_post_' . self::RESET_ACTION, [$this, 'handleReset']);
-        add_filter('plugin_action_links_' . plugin_basename(ESTRO_CHAT_FILE), [$this, 'addActionLink']);
+        add_filter('plugin_action_links_' . plugin_basename(SUTIL_CHAT_FILE), [$this, 'addActionLink']);
     }
 
     /**
@@ -33,7 +33,7 @@ final class AdminPage
         $settingsLink = sprintf(
             '<a href="%s">%s</a>',
             esc_url($url),
-            esc_html__('Settings', 'estro-chat')
+            esc_html__('Settings', 'sutil-chat')
         );
 
         array_unshift($links, $settingsLink);
@@ -44,8 +44,8 @@ final class AdminPage
     public function addSettingsPage(): void
     {
         add_options_page(
-            __('Estro Chat', 'estro-chat'),
-            __('Estro Chat', 'estro-chat'),
+            __('Sutil Chat', 'sutil-chat'),
+            __('Sutil Chat', 'sutil-chat'),
             'manage_options',
             self::PAGE_SLUG,
             [$this, 'renderPage']
@@ -56,7 +56,7 @@ final class AdminPage
     {
         register_setting(
             self::OPTION_GROUP,
-            ESTRO_CHAT_OPTION,
+            SUTIL_CHAT_OPTION,
             [
                 'type'              => 'array',
                 'sanitize_callback' => [Options::class, 'sanitize'],
@@ -68,12 +68,12 @@ final class AdminPage
     public function handleReset(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('Permission denied.', 'estro-chat'), '', ['response' => 403]);
+            wp_die(esc_html__('Permission denied.', 'sutil-chat'), '', ['response' => 403]);
         }
 
         check_admin_referer(self::RESET_ACTION);
 
-        update_option(ESTRO_CHAT_OPTION, Options::defaults(), true);
+        update_option(SUTIL_CHAT_OPTION, Options::defaults(), true);
 
         $redirectUrl = add_query_arg(
             'reset',
@@ -91,12 +91,12 @@ final class AdminPage
             return;
         }
 
-        wp_enqueue_style('estro-chat-admin', ESTRO_CHAT_URL . 'assets/admin.css', [], ESTRO_CHAT_VERSION);
+        wp_enqueue_style('sutil-chat-admin', SUTIL_CHAT_URL . 'assets/admin.css', [], SUTIL_CHAT_VERSION);
         wp_enqueue_script(
-            'estro-chat-admin',
-            ESTRO_CHAT_URL . 'assets/admin.js',
+            'sutil-chat-admin',
+            SUTIL_CHAT_URL . 'assets/admin.js',
             [],
-            ESTRO_CHAT_VERSION,
+            SUTIL_CHAT_VERSION,
             [
                 'in_footer' => true,
                 'strategy'  => 'defer',
@@ -111,34 +111,34 @@ final class AdminPage
     {
         return [
             'whatsapp-green' => [
-                'label'     => __('WhatsApp Green', 'estro-chat'),
+                'label'     => __('WhatsApp Green', 'sutil-chat'),
                 'style'     => 'icon',
                 'shape'     => 'round',
                 'bg_color'  => '#15803d',
                 'animation' => 'none',
             ],
             'support-pill' => [
-                'label'        => __('Support Pill', 'estro-chat'),
+                'label'        => __('Support Pill', 'sutil-chat'),
                 'style'        => 'pill',
                 'shape'        => 'round',
                 'bg_color'     => '#15803d',
                 'animation'    => 'pulse',
-                'button_label' => __('Chat with us', 'estro-chat'),
+                'button_label' => __('Chat with us', 'sutil-chat'),
             ],
             'midnight-dark' => [
-                'label'     => __('Midnight Dark', 'estro-chat'),
+                'label'     => __('Midnight Dark', 'sutil-chat'),
                 'style'     => 'icon',
                 'shape'     => 'rounded',
                 'bg_color'  => '#0f172a',
                 'animation' => 'none',
             ],
             'minimal-clean' => [
-                'label'        => __('Minimal Clean', 'estro-chat'),
+                'label'        => __('Minimal Clean', 'sutil-chat'),
                 'style'        => 'pill',
                 'shape'        => 'rounded',
                 'bg_color'     => '#ffffff',
                 'animation'    => 'float',
-                'button_label' => __('Help?', 'estro-chat'),
+                'button_label' => __('Help?', 'sutil-chat'),
             ],
         ];
     }
@@ -156,22 +156,22 @@ final class AdminPage
         $isReset = isset($_GET['reset']) && is_string($_GET['reset']) && sanitize_key(wp_unslash($_GET['reset'])) === '1';
 
         $styleLabels = [
-            'icon' => __('Icon only', 'estro-chat'),
-            'pill' => __('Pill with text', 'estro-chat'),
+            'icon' => __('Icon only', 'sutil-chat'),
+            'pill' => __('Pill with text', 'sutil-chat'),
         ];
 
         $postTypes = get_post_types(['public' => true], 'objects');
         unset($postTypes['attachment']);
         ?>
-        <div class="wrap ec-admin">
-            <div class="ec-topbar">
+        <div class="wrap sc-admin">
+            <div class="sc-topbar">
                 <div>
-                    <h1><?php esc_html_e('Estro Chat', 'estro-chat'); ?></h1>
-                    <p class="ec-subtitle"><?php esc_html_e('Configure your floating WhatsApp button, targeting rules, and click tracking in real time.', 'estro-chat'); ?></p>
+                    <h1><?php esc_html_e('Sutil Chat', 'sutil-chat'); ?></h1>
+                    <p class="sc-subtitle"><?php esc_html_e('Configure your floating WhatsApp button, targeting rules, and click tracking in real time.', 'sutil-chat'); ?></p>
                 </div>
                 <a
-                    id="ec_test_link"
-                    class="ec-btn-secondary <?php echo $testUrl === '' ? 'is-disabled' : ''; ?>"
+                    id="sc_test_link"
+                    class="sc-btn-secondary <?php echo $testUrl === '' ? 'is-disabled' : ''; ?>"
                     <?php if ($testUrl !== '') : ?>
                         href="<?php echo esc_url($testUrl); ?>"
                     <?php else : ?>
@@ -183,19 +183,19 @@ final class AdminPage
                     data-site-name="<?php echo esc_attr($siteName); ?>"
                     data-site-url="<?php echo esc_url(home_url('/')); ?>"
                 >
-                    <?php esc_html_e('Test WhatsApp link', 'estro-chat'); ?> &#8599;
+                    <?php esc_html_e('Test WhatsApp link', 'sutil-chat'); ?> &#8599;
                 </a>
             </div>
 
             <?php if ($isReset) : ?>
                 <div class="notice notice-success is-dismissible">
-                    <p><?php esc_html_e('Settings restored to defaults.', 'estro-chat'); ?></p>
+                    <p><?php esc_html_e('Settings restored to defaults.', 'sutil-chat'); ?></p>
                 </div>
             <?php endif; ?>
 
-            <div class="ec-grid">
-                <div class="ec-controls">
-                    <form id="estro-chat-form" action="<?php echo esc_url(admin_url('options.php')); ?>" method="post">
+            <div class="sc-grid">
+                <div class="sc-controls">
+                    <form id="sutil-chat-form" action="<?php echo esc_url(admin_url('options.php')); ?>" method="post">
                         <?php
                         settings_fields(self::OPTION_GROUP);
                         $this->renderPresetsSection();
@@ -203,24 +203,23 @@ final class AdminPage
                         $this->renderAppearanceSection($options, $styleLabels);
                         $this->renderVisibilitySection($options, $postTypes);
                         $this->renderTrackingSection($options);
-                        $this->renderCustomCssSection($options);
                         $this->renderTransferSection();
                         ?>
 
-                        <div class="ec-actions">
-                            <?php submit_button(__('Save changes', 'estro-chat'), 'primary', 'submit', false); ?>
+                        <div class="sc-actions">
+                            <?php submit_button(__('Save changes', 'sutil-chat'), 'primary', 'submit', false); ?>
                             <button
                                 type="submit"
-                                form="estro-chat-reset-form"
-                                class="ec-btn-danger"
-                                data-confirm-reset="<?php esc_attr_e('Restore all Estro Chat settings to defaults?', 'estro-chat'); ?>"
+                                form="sutil-chat-reset-form"
+                                class="sc-btn-danger"
+                                data-confirm-reset="<?php esc_attr_e('Restore all Sutil Chat settings to defaults?', 'sutil-chat'); ?>"
                             >
-                                <?php esc_html_e('Reset to defaults', 'estro-chat'); ?>
+                                <?php esc_html_e('Reset to defaults', 'sutil-chat'); ?>
                             </button>
                         </div>
                     </form>
 
-                    <form id="estro-chat-reset-form" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
+                    <form id="sutil-chat-reset-form" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
                         <input type="hidden" name="action" value="<?php echo esc_attr(self::RESET_ACTION); ?>">
                         <?php wp_nonce_field(self::RESET_ACTION); ?>
                     </form>
@@ -236,12 +235,12 @@ final class AdminPage
     {
         $presets = self::presets();
         ?>
-        <section class="ec-card">
-            <h2><?php esc_html_e('Quick Presets', 'estro-chat'); ?></h2>
-            <div class="ec-presets" data-presets="<?php echo esc_attr((string) wp_json_encode($presets)); ?>">
+        <section class="sc-card">
+            <h2><?php esc_html_e('Quick Presets', 'sutil-chat'); ?></h2>
+            <div class="sc-presets" data-presets="<?php echo esc_attr((string) wp_json_encode($presets)); ?>">
                 <?php foreach ($presets as $presetSlug => $preset) : ?>
-                    <button type="button" class="ec-preset-btn" data-preset="<?php echo esc_attr($presetSlug); ?>" aria-pressed="false">
-                        <span class="ec-preset-swatch" style="--swatch-bg: <?php echo esc_attr((string) $preset['bg_color']); ?>;" aria-hidden="true"></span>
+                    <button type="button" class="sc-preset-btn" data-preset="<?php echo esc_attr($presetSlug); ?>" aria-pressed="false">
+                        <span class="sc-preset-swatch" style="--swatch-bg: <?php echo esc_attr((string) $preset['bg_color']); ?>;" aria-hidden="true"></span>
                         <span><?php echo esc_html((string) $preset['label']); ?></span>
                     </button>
                 <?php endforeach; ?>
@@ -256,48 +255,48 @@ final class AdminPage
     private function renderWhatsAppSection(array $options): void
     {
         ?>
-        <section class="ec-card">
-            <h2><?php esc_html_e('WhatsApp & Message', 'estro-chat'); ?></h2>
+        <section class="sc-card">
+            <h2><?php esc_html_e('WhatsApp & Message', 'sutil-chat'); ?></h2>
 
-            <div class="ec-toggles ec-field">
-                <?php $this->renderToggle('enabled', __('Enable floating button on site', 'estro-chat'), !empty($options['enabled']), 'ec_enabled'); ?>
+            <div class="sc-toggles sc-field">
+                <?php $this->renderToggle('enabled', __('Enable floating button on site', 'sutil-chat'), !empty($options['enabled']), 'sc_enabled'); ?>
             </div>
 
-            <div class="ec-field">
-                <label class="ec-label" for="ec_phone"><?php esc_html_e('WhatsApp number (with country code)', 'estro-chat'); ?></label>
+            <div class="sc-field">
+                <label class="sc-label" for="sc_phone"><?php esc_html_e('WhatsApp number (with country code)', 'sutil-chat'); ?></label>
                 <input
                     type="tel"
-                    id="ec_phone"
-                    class="ec-input"
-                    name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[phone]"
+                    id="sc_phone"
+                    class="sc-input"
+                    name="<?php echo esc_attr(SUTIL_CHAT_OPTION); ?>[phone]"
                     value="<?php echo esc_attr((string) $options['phone']); ?>"
-                    placeholder="<?php esc_attr_e('e.g. 5511999999999', 'estro-chat'); ?>"
+                    placeholder="<?php esc_attr_e('e.g. 5511999999999', 'sutil-chat'); ?>"
                     inputmode="numeric"
                     maxlength="30"
                 >
-                <p class="ec-hint"><?php esc_html_e('Digits only with country and area code (E.164), no + or spaces.', 'estro-chat'); ?></p>
-                <p id="ec_phone_warn" class="ec-hint ec-hint--warn" hidden><?php esc_html_e('Short number: make sure to include the country code (e.g. 55 for Brazil).', 'estro-chat'); ?></p>
+                <p class="sc-hint"><?php esc_html_e('Digits only with country and area code (E.164), no + or spaces.', 'sutil-chat'); ?></p>
+                <p id="sc_phone_warn" class="sc-hint sc-hint--warn" hidden><?php esc_html_e('Short number: make sure to include the country code (e.g. 55 for Brazil).', 'sutil-chat'); ?></p>
             </div>
 
-            <div class="ec-field">
-                <label class="ec-label" for="ec_message"><?php esc_html_e('Pre-filled message (optional)', 'estro-chat'); ?></label>
+            <div class="sc-field">
+                <label class="sc-label" for="sc_message"><?php esc_html_e('Pre-filled message (optional)', 'sutil-chat'); ?></label>
                 <textarea
-                    id="ec_message"
-                    name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[message]"
+                    id="sc_message"
+                    name="<?php echo esc_attr(SUTIL_CHAT_OPTION); ?>[message]"
                     rows="3"
-                    class="ec-textarea"
+                    class="sc-textarea"
                     maxlength="500"
-                    placeholder="<?php esc_attr_e('e.g. Hi! I saw {page_title} ({page_url}) and have a question.', 'estro-chat'); ?>"
+                    placeholder="<?php esc_attr_e('e.g. Hi! I saw {page_title} ({page_url}) and have a question.', 'sutil-chat'); ?>"
                 ><?php echo esc_textarea((string) $options['message']); ?></textarea>
-                <div class="ec-chips">
-                    <span class="ec-chips__label"><?php esc_html_e('Insert variable:', 'estro-chat'); ?></span>
-                    <button type="button" class="ec-chip" data-insert-token="{page_title}">{page_title}</button>
-                    <button type="button" class="ec-chip" data-insert-token="{page_url}">{page_url}</button>
+                <div class="sc-chips">
+                    <span class="sc-chips__label"><?php esc_html_e('Insert variable:', 'sutil-chat'); ?></span>
+                    <button type="button" class="sc-chip" data-insert-token="{page_title}">{page_title}</button>
+                    <button type="button" class="sc-chip" data-insert-token="{page_url}">{page_url}</button>
                 </div>
             </div>
 
-            <div class="ec-toggles">
-                <?php $this->renderToggle('open_new_tab', __('Open WhatsApp in a new tab', 'estro-chat'), !empty($options['open_new_tab'])); ?>
+            <div class="sc-toggles">
+                <?php $this->renderToggle('open_new_tab', __('Open WhatsApp in a new tab', 'sutil-chat'), !empty($options['open_new_tab'])); ?>
             </div>
         </section>
         <?php
@@ -310,119 +309,119 @@ final class AdminPage
     private function renderAppearanceSection(array $options, array $styleLabels): void
     {
         $shapeLabels = [
-            'round'   => __('Round', 'estro-chat'),
-            'rounded' => __('Rounded', 'estro-chat'),
-            'square'  => __('Square', 'estro-chat'),
+            'round'   => __('Round', 'sutil-chat'),
+            'rounded' => __('Rounded', 'sutil-chat'),
+            'square'  => __('Square', 'sutil-chat'),
         ];
 
         $positionLabels = [
-            'right' => __('Bottom right', 'estro-chat'),
-            'left'  => __('Bottom left', 'estro-chat'),
+            'right' => __('Bottom right', 'sutil-chat'),
+            'left'  => __('Bottom left', 'sutil-chat'),
         ];
 
         $animationLabels = [
-            'none'  => __('None', 'estro-chat'),
-            'pulse' => __('Pulse', 'estro-chat'),
-            'float' => __('Float', 'estro-chat'),
+            'none'  => __('None', 'sutil-chat'),
+            'pulse' => __('Pulse', 'sutil-chat'),
+            'float' => __('Float', 'sutil-chat'),
         ];
         ?>
-        <section class="ec-card">
-            <h2><?php esc_html_e('Appearance', 'estro-chat'); ?></h2>
+        <section class="sc-card">
+            <h2><?php esc_html_e('Appearance', 'sutil-chat'); ?></h2>
 
-            <fieldset class="ec-field ec-fieldset">
-                <legend class="ec-label"><?php esc_html_e('Button style', 'estro-chat'); ?></legend>
-                <div class="ec-styles">
+            <fieldset class="sc-field sc-fieldset">
+                <legend class="sc-label"><?php esc_html_e('Button style', 'sutil-chat'); ?></legend>
+                <div class="sc-styles">
                     <?php foreach ($styleLabels as $slug => $label) : ?>
-                        <label class="ec-style-option">
+                        <label class="sc-style-option">
                             <input
                                 type="radio"
-                                name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[style]"
+                                name="<?php echo esc_attr(SUTIL_CHAT_OPTION); ?>[style]"
                                 value="<?php echo esc_attr($slug); ?>"
                                 <?php checked($options['style'], $slug); ?>
                             >
-                            <span class="ec-style-box ec-style-box--<?php echo esc_attr($slug); ?>" aria-hidden="true"></span>
+                            <span class="sc-style-box sc-style-box--<?php echo esc_attr($slug); ?>" aria-hidden="true"></span>
                             <span><?php echo esc_html($label); ?></span>
                         </label>
                     <?php endforeach; ?>
                 </div>
             </fieldset>
 
-            <div class="ec-field <?php echo $options['style'] !== 'pill' ? 'is-muted' : ''; ?>" data-pill-field>
-                <label class="ec-label" for="ec_button_label"><?php esc_html_e('Pill label text', 'estro-chat'); ?></label>
+            <div class="sc-field <?php echo $options['style'] !== 'pill' ? 'is-muted' : ''; ?>" data-pill-field>
+                <label class="sc-label" for="sc_button_label"><?php esc_html_e('Pill label text', 'sutil-chat'); ?></label>
                 <input
                     type="text"
-                    id="ec_button_label"
-                    class="ec-input"
-                    name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[button_label]"
+                    id="sc_button_label"
+                    class="sc-input"
+                    name="<?php echo esc_attr(SUTIL_CHAT_OPTION); ?>[button_label]"
                     value="<?php echo esc_attr((string) $options['button_label']); ?>"
-                    placeholder="<?php esc_attr_e('e.g. Chat with us', 'estro-chat'); ?>"
+                    placeholder="<?php esc_attr_e('e.g. Chat with us', 'sutil-chat'); ?>"
                     maxlength="40"
                 >
             </div>
 
-            <div class="ec-field">
-                <label class="ec-label" for="ec_tooltip_text"><?php esc_html_e('Floating tooltip (optional)', 'estro-chat'); ?></label>
+            <div class="sc-field">
+                <label class="sc-label" for="sc_tooltip_text"><?php esc_html_e('Floating tooltip (optional)', 'sutil-chat'); ?></label>
                 <input
                     type="text"
-                    id="ec_tooltip_text"
-                    class="ec-input"
-                    name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[tooltip_text]"
+                    id="sc_tooltip_text"
+                    class="sc-input"
+                    name="<?php echo esc_attr(SUTIL_CHAT_OPTION); ?>[tooltip_text]"
                     value="<?php echo esc_attr((string) $options['tooltip_text']); ?>"
-                    placeholder="<?php esc_attr_e('e.g. Need help? Talk to us!', 'estro-chat'); ?>"
+                    placeholder="<?php esc_attr_e('e.g. Need help? Talk to us!', 'sutil-chat'); ?>"
                     maxlength="80"
                 >
             </div>
 
-            <div class="ec-toggles ec-field <?php echo trim((string) $options['tooltip_text']) === '' ? 'is-muted' : ''; ?>" data-tooltip-toggle-field>
-                <?php $this->renderToggle('tooltip_always', __('Keep tooltip always visible', 'estro-chat'), !empty($options['tooltip_always']), 'ec_tooltip_always'); ?>
+            <div class="sc-toggles sc-field <?php echo trim((string) $options['tooltip_text']) === '' ? 'is-muted' : ''; ?>" data-tooltip-toggle-field>
+                <?php $this->renderToggle('tooltip_always', __('Keep tooltip always visible', 'sutil-chat'), !empty($options['tooltip_always']), 'sc_tooltip_always'); ?>
             </div>
 
-            <div class="ec-field">
-                <div class="ec-color-control" data-color-control>
-                    <label class="ec-label" for="ec_bg_color"><?php esc_html_e('Button color', 'estro-chat'); ?></label>
-                    <div class="ec-color-row">
+            <div class="sc-field">
+                <div class="sc-color-control" data-color-control>
+                    <label class="sc-label" for="sc_bg_color"><?php esc_html_e('Button color', 'sutil-chat'); ?></label>
+                    <div class="sc-color-row">
                         <input
                             type="color"
                             value="<?php echo esc_attr((string) $options['bg_color']); ?>"
-                            aria-label="<?php esc_attr_e('Button color picker', 'estro-chat'); ?>"
+                            aria-label="<?php esc_attr_e('Button color picker', 'sutil-chat'); ?>"
                             data-color-swatch
                         >
                         <input
                             type="text"
-                            id="ec_bg_color"
-                            name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[bg_color]"
+                            id="sc_bg_color"
+                            name="<?php echo esc_attr(SUTIL_CHAT_OPTION); ?>[bg_color]"
                             value="<?php echo esc_attr((string) $options['bg_color']); ?>"
-                            aria-label="<?php esc_attr_e('Button color hex value', 'estro-chat'); ?>"
+                            aria-label="<?php esc_attr_e('Button color hex value', 'sutil-chat'); ?>"
                             maxlength="7"
                             data-color-hex
                         >
                     </div>
-                    <p class="ec-hint"><?php esc_html_e('Icon and text contrast is calculated automatically (WCAG).', 'estro-chat'); ?></p>
+                    <p class="sc-hint"><?php esc_html_e('Icon and text contrast is calculated automatically (WCAG).', 'sutil-chat'); ?></p>
                 </div>
             </div>
 
             <?php
-            $this->renderRadioPills('shape', __('Shape', 'estro-chat'), $shapeLabels, (string) $options['shape']);
-            $this->renderRadioPills('position', __('Position', 'estro-chat'), $positionLabels, (string) $options['position']);
-            $this->renderRadioPills('animation', __('Attention animation', 'estro-chat'), $animationLabels, (string) $options['animation']);
+            $this->renderRadioPills('shape', __('Shape', 'sutil-chat'), $shapeLabels, (string) $options['shape']);
+            $this->renderRadioPills('position', __('Position', 'sutil-chat'), $positionLabels, (string) $options['position']);
+            $this->renderRadioPills('animation', __('Attention animation', 'sutil-chat'), $animationLabels, (string) $options['animation']);
 
-            $this->renderRangeField('size', 'ec_size_val', __('Button size', 'estro-chat'), (int) $options['size'], 44, 76, 2, 'px');
+            $this->renderRangeField('size', 'sc_size_val', __('Button size', 'sutil-chat'), (int) $options['size'], 44, 76, 2, 'px');
             ?>
 
-            <div class="ec-range-grid">
+            <div class="sc-range-grid">
                 <?php
-                $this->renderRangeField('offset_x', 'ec_offset_x_val', __('Horizontal margin', 'estro-chat'), (int) $options['offset_x'], 8, 80, 2, 'px');
-                $this->renderRangeField('offset_y', 'ec_offset_y_val', __('Bottom margin', 'estro-chat'), (int) $options['offset_y'], 8, 160, 2, 'px');
+                $this->renderRangeField('offset_x', 'sc_offset_x_val', __('Horizontal margin', 'sutil-chat'), (int) $options['offset_x'], 8, 80, 2, 'px');
+                $this->renderRangeField('offset_y', 'sc_offset_y_val', __('Bottom margin', 'sutil-chat'), (int) $options['offset_y'], 8, 160, 2, 'px');
                 ?>
             </div>
 
-            <div class="ec-field">
-                <label class="ec-label" for="ec_z_index"><?php esc_html_e('Stack order (z-index)', 'estro-chat'); ?></label>
+            <div class="sc-field">
+                <label class="sc-label" for="sc_z_index"><?php esc_html_e('Stack order (z-index)', 'sutil-chat'); ?></label>
                 <input
                     type="number"
-                    id="ec_z_index"
-                    class="ec-input ec-input--short"
-                    name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[z_index]"
+                    id="sc_z_index"
+                    class="sc-input sc-input--short"
+                    name="<?php echo esc_attr(SUTIL_CHAT_OPTION); ?>[z_index]"
                     value="<?php echo esc_attr((string) $options['z_index']); ?>"
                     min="10"
                     max="999999"
@@ -439,49 +438,49 @@ final class AdminPage
     private function renderVisibilitySection(array $options, array $postTypes): void
     {
         $visibilityLabels = [
-            'all'     => __('All pages', 'estro-chat'),
+            'all'     => __('All pages', 'sutil-chat'),
             // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- UI option key, not a WP_Query argument.
-            'exclude' => __('Exclude IDs', 'estro-chat'),
-            'include' => __('Only specific IDs', 'estro-chat'),
+            'exclude' => __('Exclude IDs', 'sutil-chat'),
+            'include' => __('Only specific IDs', 'sutil-chat'),
         ];
         ?>
-        <section class="ec-card">
-            <h2><?php esc_html_e('Display Rules', 'estro-chat'); ?></h2>
+        <section class="sc-card">
+            <h2><?php esc_html_e('Display Rules', 'sutil-chat'); ?></h2>
 
-            <div class="ec-toggles ec-field">
+            <div class="sc-toggles sc-field">
                 <?php
-                $this->renderToggle('show_desktop', __('Show on desktop', 'estro-chat'), !empty($options['show_desktop']), 'ec_show_desktop');
-                $this->renderToggle('show_mobile', __('Show on mobile', 'estro-chat'), !empty($options['show_mobile']), 'ec_show_mobile');
-                $this->renderToggle('hide_for_logged', __('Hide for logged-in users', 'estro-chat'), !empty($options['hide_for_logged']));
+                $this->renderToggle('show_desktop', __('Show on desktop', 'sutil-chat'), !empty($options['show_desktop']), 'sc_show_desktop');
+                $this->renderToggle('show_mobile', __('Show on mobile', 'sutil-chat'), !empty($options['show_mobile']), 'sc_show_mobile');
+                $this->renderToggle('hide_for_logged', __('Hide for logged-in users', 'sutil-chat'), !empty($options['hide_for_logged']));
                 ?>
             </div>
 
-            <?php $this->renderRangeField('delay_seconds', 'ec_delay_val', __('Entrance delay', 'estro-chat'), (int) $options['delay_seconds'], 0, 30, 1, 's'); ?>
+            <?php $this->renderRangeField('delay_seconds', 'sc_delay_val', __('Entrance delay', 'sutil-chat'), (int) $options['delay_seconds'], 0, 30, 1, 's'); ?>
 
-            <?php $this->renderRadioPills('visibility_mode', __('Page targeting', 'estro-chat'), $visibilityLabels, (string) $options['visibility_mode']); ?>
+            <?php $this->renderRadioPills('visibility_mode', __('Page targeting', 'sutil-chat'), $visibilityLabels, (string) $options['visibility_mode']); ?>
 
-            <div class="ec-field <?php echo $options['visibility_mode'] === 'all' ? 'is-muted' : ''; ?>" data-visibility-ids-field>
-                <label class="ec-label" for="ec_visibility_ids"><?php esc_html_e('Post or Page IDs', 'estro-chat'); ?></label>
+            <div class="sc-field <?php echo $options['visibility_mode'] === 'all' ? 'is-muted' : ''; ?>" data-visibility-ids-field>
+                <label class="sc-label" for="sc_visibility_ids"><?php esc_html_e('Post or Page IDs', 'sutil-chat'); ?></label>
                 <input
                     type="text"
-                    id="ec_visibility_ids"
-                    class="ec-input"
-                    name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[visibility_ids]"
+                    id="sc_visibility_ids"
+                    class="sc-input"
+                    name="<?php echo esc_attr(SUTIL_CHAT_OPTION); ?>[visibility_ids]"
                     value="<?php echo esc_attr((string) $options['visibility_ids']); ?>"
-                    placeholder="<?php esc_attr_e('e.g. 12, 48, 105', 'estro-chat'); ?>"
+                    placeholder="<?php esc_attr_e('e.g. 12, 48, 105', 'sutil-chat'); ?>"
                 >
-                <p class="ec-hint"><?php esc_html_e('Comma-separated IDs used when Exclude or Only specific IDs is selected.', 'estro-chat'); ?></p>
+                <p class="sc-hint"><?php esc_html_e('Comma-separated IDs used when Exclude or Only specific IDs is selected.', 'sutil-chat'); ?></p>
             </div>
 
             <?php if (!empty($postTypes)) : ?>
-                <fieldset class="ec-field ec-fieldset">
-                    <legend class="ec-label"><?php esc_html_e('Hide on post types', 'estro-chat'); ?></legend>
-                    <div class="ec-checks">
+                <fieldset class="sc-field sc-fieldset">
+                    <legend class="sc-label"><?php esc_html_e('Hide on post types', 'sutil-chat'); ?></legend>
+                    <div class="sc-checks">
                         <?php foreach ($postTypes as $typeSlug => $typeObj) : ?>
-                            <label class="ec-check">
+                            <label class="sc-check">
                                 <input
                                     type="checkbox"
-                                    name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[excluded_types][]"
+                                    name="<?php echo esc_attr(SUTIL_CHAT_OPTION); ?>[excluded_types][]"
                                     value="<?php echo esc_attr((string) $typeSlug); ?>"
                                     <?php checked(in_array((string) $typeSlug, (array) $options['excluded_types'], true)); ?>
                                 >
@@ -501,60 +500,38 @@ final class AdminPage
     private function renderTrackingSection(array $options): void
     {
         ?>
-        <section class="ec-card">
-            <h2><?php esc_html_e('Analytics & Accessibility', 'estro-chat'); ?></h2>
+        <section class="sc-card">
+            <h2><?php esc_html_e('Analytics & Accessibility', 'sutil-chat'); ?></h2>
 
-            <div class="ec-toggles ec-field">
-                <?php $this->renderToggle('track_events', __('Send click events to GTM (dataLayer) and GA4 (gtag)', 'estro-chat'), !empty($options['track_events']), 'ec_track_events'); ?>
+            <div class="sc-toggles sc-field">
+                <?php $this->renderToggle('track_events', __('Send click events to GTM (dataLayer) and GA4 (gtag)', 'sutil-chat'), !empty($options['track_events']), 'sc_track_events'); ?>
             </div>
 
-            <div class="ec-field <?php echo empty($options['track_events']) ? 'is-muted' : ''; ?>" data-event-name-field>
-                <label class="ec-label" for="ec_event_name"><?php esc_html_e('Event name', 'estro-chat'); ?></label>
+            <div class="sc-field <?php echo empty($options['track_events']) ? 'is-muted' : ''; ?>" data-event-name-field>
+                <label class="sc-label" for="sc_event_name"><?php esc_html_e('Event name', 'sutil-chat'); ?></label>
                 <input
                     type="text"
-                    id="ec_event_name"
-                    class="ec-input"
-                    name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[event_name]"
+                    id="sc_event_name"
+                    class="sc-input"
+                    name="<?php echo esc_attr(SUTIL_CHAT_OPTION); ?>[event_name]"
                     value="<?php echo esc_attr((string) $options['event_name']); ?>"
                     placeholder="whatsapp_click"
                     maxlength="40"
                 >
-                <p class="ec-hint"><?php esc_html_e('Letters, numbers, and underscores only (GA4 format, e.g. whatsapp_click).', 'estro-chat'); ?></p>
+                <p class="sc-hint"><?php esc_html_e('Letters, numbers, and underscores only (GA4 format, e.g. whatsapp_click).', 'sutil-chat'); ?></p>
             </div>
 
-            <div class="ec-field">
-                <label class="ec-label" for="ec_aria_label"><?php esc_html_e('Accessible label (aria-label, optional)', 'estro-chat'); ?></label>
+            <div class="sc-field">
+                <label class="sc-label" for="sc_aria_label"><?php esc_html_e('Accessible label (aria-label, optional)', 'sutil-chat'); ?></label>
                 <input
                     type="text"
-                    id="ec_aria_label"
-                    class="ec-input"
-                    name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[aria_label]"
+                    id="sc_aria_label"
+                    class="sc-input"
+                    name="<?php echo esc_attr(SUTIL_CHAT_OPTION); ?>[aria_label]"
                     value="<?php echo esc_attr((string) $options['aria_label']); ?>"
-                    placeholder="<?php esc_attr_e('e.g. Chat on WhatsApp', 'estro-chat'); ?>"
+                    placeholder="<?php esc_attr_e('e.g. Chat on WhatsApp', 'sutil-chat'); ?>"
                     maxlength="80"
                 >
-            </div>
-        </section>
-        <?php
-    }
-
-    /**
-     * @param array<string, mixed> $options
-     */
-    private function renderCustomCssSection(array $options): void
-    {
-        ?>
-        <section class="ec-card">
-            <h2><?php esc_html_e('Custom CSS', 'estro-chat'); ?></h2>
-            <div class="ec-field">
-                <label class="screen-reader-text" for="ec_custom_css"><?php esc_html_e('Custom CSS', 'estro-chat'); ?></label>
-                <textarea
-                    id="ec_custom_css"
-                    name="<?php echo esc_attr(ESTRO_CHAT_OPTION); ?>[custom_css]"
-                    rows="4"
-                    class="ec-code"
-                    placeholder=".estro-chat__btn { box-shadow: ... }"
-                ><?php echo esc_textarea((string) $options['custom_css']); ?></textarea>
             </div>
         </section>
         <?php
@@ -564,25 +541,25 @@ final class AdminPage
     {
         ?>
         <section
-            class="ec-card"
+            class="sc-card"
             data-transfer
-            data-version="<?php echo esc_attr(ESTRO_CHAT_VERSION); ?>"
-            data-msg-exported="<?php esc_attr_e('Settings exported to JSON.', 'estro-chat'); ?>"
-            data-msg-imported="<?php esc_attr_e('Settings loaded into preview. Click "Save changes" to apply.', 'estro-chat'); ?>"
-            data-msg-invalid="<?php esc_attr_e('Invalid Estro Chat JSON file.', 'estro-chat'); ?>"
+            data-version="<?php echo esc_attr(SUTIL_CHAT_VERSION); ?>"
+            data-msg-exported="<?php esc_attr_e('Settings exported to JSON.', 'sutil-chat'); ?>"
+            data-msg-imported="<?php esc_attr_e('Settings loaded into preview. Click "Save changes" to apply.', 'sutil-chat'); ?>"
+            data-msg-invalid="<?php esc_attr_e('Invalid Sutil Chat JSON file.', 'sutil-chat'); ?>"
         >
-            <h2><?php esc_html_e('Export & Import', 'estro-chat'); ?></h2>
-            <p class="ec-transfer-desc"><?php esc_html_e('Transfer appearance, message, and tracking settings between sites. Site-specific post IDs stay separate.', 'estro-chat'); ?></p>
-            <div class="ec-transfer-row">
-                <button type="button" class="ec-btn-secondary" data-transfer-export>
-                    <?php esc_html_e('Export JSON', 'estro-chat'); ?>
+            <h2><?php esc_html_e('Export & Import', 'sutil-chat'); ?></h2>
+            <p class="sc-transfer-desc"><?php esc_html_e('Transfer appearance, message, and tracking settings between sites. Site-specific post IDs stay separate.', 'sutil-chat'); ?></p>
+            <div class="sc-transfer-row">
+                <button type="button" class="sc-btn-secondary" data-transfer-export>
+                    <?php esc_html_e('Export JSON', 'sutil-chat'); ?>
                 </button>
-                <button type="button" class="ec-btn-secondary" data-transfer-import>
-                    <?php esc_html_e('Import JSON', 'estro-chat'); ?>
+                <button type="button" class="sc-btn-secondary" data-transfer-import>
+                    <?php esc_html_e('Import JSON', 'sutil-chat'); ?>
                 </button>
                 <input type="file" accept="application/json,.json" data-transfer-file hidden>
             </div>
-            <p class="ec-transfer-status" data-transfer-status role="status" aria-live="polite" hidden></p>
+            <p class="sc-transfer-status" data-transfer-status role="status" aria-live="polite" hidden></p>
         </section>
         <?php
     }
@@ -594,68 +571,68 @@ final class AdminPage
     private function renderPreviewColumn(array $options, array $styleLabels): void
     {
         ?>
-        <aside class="ec-preview-col">
-            <div class="ec-preview-wrap">
-                <div class="ec-preview-head">
-                    <div class="ec-preview-head__meta">
-                        <strong><?php esc_html_e('Live preview', 'estro-chat'); ?></strong>
-                        <span id="ec_preview_style_badge" class="ec-preview-badge"><?php echo esc_html($styleLabels[(string) $options['style']] ?? (string) $options['style']); ?></span>
+        <aside class="sc-preview-col">
+            <div class="sc-preview-wrap">
+                <div class="sc-preview-head">
+                    <div class="sc-preview-head__meta">
+                        <strong><?php esc_html_e('Live preview', 'sutil-chat'); ?></strong>
+                        <span id="sc_preview_style_badge" class="sc-preview-badge"><?php echo esc_html($styleLabels[(string) $options['style']] ?? (string) $options['style']); ?></span>
                     </div>
 
-                    <div class="ec-preview-modes" role="group" aria-label="<?php esc_attr_e('Preview viewport', 'estro-chat'); ?>">
-                        <button type="button" class="ec-preview-mode" data-preview-mode="desktop" aria-pressed="true">
-                            <?php esc_html_e('Desktop', 'estro-chat'); ?>
+                    <div class="sc-preview-modes" role="group" aria-label="<?php esc_attr_e('Preview viewport', 'sutil-chat'); ?>">
+                        <button type="button" class="sc-preview-mode" data-preview-mode="desktop" aria-pressed="true">
+                            <?php esc_html_e('Desktop', 'sutil-chat'); ?>
                         </button>
-                        <button type="button" class="ec-preview-mode" data-preview-mode="mobile" aria-pressed="false">
-                            <?php esc_html_e('Mobile', 'estro-chat'); ?>
+                        <button type="button" class="sc-preview-mode" data-preview-mode="mobile" aria-pressed="false">
+                            <?php esc_html_e('Mobile', 'sutil-chat'); ?>
                         </button>
                     </div>
                 </div>
 
-                <div id="ec_preview_viewport" class="ec-preview-viewport">
+                <div id="sc_preview_viewport" class="sc-preview-viewport">
                     <div
-                        id="estro-chat-preview"
-                        class="ec-preview"
+                        id="sutil-chat-preview"
+                        class="sc-preview"
                         data-style-labels="<?php echo esc_attr((string) wp_json_encode($styleLabels)); ?>"
-                        data-default-label="<?php esc_attr_e('Chat with us', 'estro-chat'); ?>"
-                        data-msg-disabled="<?php esc_attr_e('Button is currently disabled.', 'estro-chat'); ?>"
-                        data-msg-no-phone="<?php esc_attr_e('Enter a WhatsApp number to show on site.', 'estro-chat'); ?>"
-                        data-msg-hidden-device="<?php esc_attr_e('Hidden on this viewport.', 'estro-chat'); ?>"
+                        data-default-label="<?php esc_attr_e('Chat with us', 'sutil-chat'); ?>"
+                        data-msg-disabled="<?php esc_attr_e('Button is currently disabled.', 'sutil-chat'); ?>"
+                        data-msg-no-phone="<?php esc_attr_e('Enter a WhatsApp number to show on site.', 'sutil-chat'); ?>"
+                        data-msg-hidden-device="<?php esc_attr_e('Hidden on this viewport.', 'sutil-chat'); ?>"
                         aria-hidden="true"
                     >
-                        <div class="ec-mock-browser">
-                            <div class="ec-mock-bar">
-                                <span class="ec-mock-dots"><i></i><i></i><i></i></span>
-                                <span class="ec-mock-url"><?php echo esc_html((string) wp_parse_url(home_url('/'), PHP_URL_HOST) ?: 'example.com'); ?></span>
+                        <div class="sc-mock-browser">
+                            <div class="sc-mock-bar">
+                                <span class="sc-mock-dots"><i></i><i></i><i></i></span>
+                                <span class="sc-mock-url"><?php echo esc_html((string) wp_parse_url(home_url('/'), PHP_URL_HOST) ?: 'example.com'); ?></span>
                             </div>
-                            <div class="ec-mock-body">
-                                <div class="ec-mock-nav">
-                                    <span class="ec-mock-brand"></span>
-                                    <span class="ec-mock-links"><i></i><i></i><i></i></span>
+                            <div class="sc-mock-body">
+                                <div class="sc-mock-nav">
+                                    <span class="sc-mock-brand"></span>
+                                    <span class="sc-mock-links"><i></i><i></i><i></i></span>
                                 </div>
-                                <div class="ec-mock-hero">
-                                    <span class="ec-mock-line ec-mock-line--title"></span>
-                                    <span class="ec-mock-line ec-mock-line--sub"></span>
-                                    <span class="ec-mock-line ec-mock-line--short"></span>
+                                <div class="sc-mock-hero">
+                                    <span class="sc-mock-line sc-mock-line--title"></span>
+                                    <span class="sc-mock-line sc-mock-line--sub"></span>
+                                    <span class="sc-mock-line sc-mock-line--short"></span>
                                 </div>
-                                <div class="ec-mock-grid">
-                                    <div class="ec-mock-card"></div>
-                                    <div class="ec-mock-card"></div>
+                                <div class="sc-mock-grid">
+                                    <div class="sc-mock-card"></div>
+                                    <div class="sc-mock-card"></div>
                                 </div>
                             </div>
                         </div>
 
-                        <div id="ec_preview_notice" class="ec-preview-notice" hidden></div>
+                        <div id="sc_preview_notice" class="sc-preview-notice" hidden></div>
 
-                        <div id="ec_preview_widget" class="ec-widget ec-widget--<?php echo esc_attr((string) $options['position']); ?> ec-widget--<?php echo esc_attr((string) $options['style']); ?>">
-                            <span id="ec_preview_tooltip" class="ec-widget__tooltip" <?php echo trim((string) $options['tooltip_text']) === '' ? 'hidden' : ''; ?>>
+                        <div id="sc_preview_widget" class="sc-widget sc-widget--<?php echo esc_attr((string) $options['position']); ?> sc-widget--<?php echo esc_attr((string) $options['style']); ?>">
+                            <span id="sc_preview_tooltip" class="sc-widget__tooltip" <?php echo trim((string) $options['tooltip_text']) === '' ? 'hidden' : ''; ?>>
                                 <?php echo esc_html((string) $options['tooltip_text']); ?>
                             </span>
-                            <span class="ec-widget__btn">
-                                <svg class="ec-widget__icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false">
+                            <span class="sc-widget__btn">
+                                <svg class="sc-widget__icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false">
                                     <path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.84L2.2 21.8l5.1-1.33A9.9 9.9 0 1 0 12.04 2Zm5.78 14c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.26-4.8-4.18-4.95-4.38-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .9 2.15.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.25 1.63 2.02 1.12 1 2.07 1.31 2.36 1.46.29.14.46.12.63-.08.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.08.12.08.7-.16 1.38Z"/>
                                 </svg>
-                                <span id="ec_preview_label" class="ec-widget__label" <?php echo $options['style'] !== 'pill' ? 'hidden' : ''; ?>>
+                                <span id="sc_preview_label" class="sc-widget__label" <?php echo $options['style'] !== 'pill' ? 'hidden' : ''; ?>>
                                     <?php echo esc_html((string) $options['button_label']); ?>
                                 </span>
                             </span>
@@ -669,9 +646,9 @@ final class AdminPage
 
     private function renderToggle(string $key, string $label, bool $checked, ?string $id = null): void
     {
-        $name = ESTRO_CHAT_OPTION . '[' . $key . ']';
+        $name = SUTIL_CHAT_OPTION . '[' . $key . ']';
         ?>
-        <label class="ec-switch">
+        <label class="sc-switch">
             <input type="hidden" name="<?php echo esc_attr($name); ?>" value="0">
             <input
                 type="checkbox"
@@ -682,7 +659,7 @@ final class AdminPage
                 value="1"
                 <?php checked($checked); ?>
             >
-            <span class="ec-switch__track" aria-hidden="true"></span>
+            <span class="sc-switch__track" aria-hidden="true"></span>
             <span><?php echo esc_html($label); ?></span>
         </label>
         <?php
@@ -694,14 +671,14 @@ final class AdminPage
     private function renderRadioPills(string $key, string $legend, array $choices, string $current): void
     {
         ?>
-        <fieldset class="ec-field ec-fieldset">
-            <legend class="ec-label"><?php echo esc_html($legend); ?></legend>
-            <div class="ec-pills">
+        <fieldset class="sc-field sc-fieldset">
+            <legend class="sc-label"><?php echo esc_html($legend); ?></legend>
+            <div class="sc-pills">
                 <?php foreach ($choices as $value => $label) : ?>
-                    <label class="ec-pill">
+                    <label class="sc-pill">
                         <input
                             type="radio"
-                            name="<?php echo esc_attr(ESTRO_CHAT_OPTION . '[' . $key . ']'); ?>"
+                            name="<?php echo esc_attr(SUTIL_CHAT_OPTION . '[' . $key . ']'); ?>"
                             value="<?php echo esc_attr((string) $value); ?>"
                             <?php checked($current, (string) $value); ?>
                         >
@@ -723,17 +700,17 @@ final class AdminPage
         int $step,
         string $unit
     ): void {
-        $id = 'ec_' . $key;
+        $id = 'sc_' . $key;
         ?>
-        <div class="ec-field">
-            <label class="ec-label" for="<?php echo esc_attr($id); ?>">
+        <div class="sc-field">
+            <label class="sc-label" for="<?php echo esc_attr($id); ?>">
                 <span><?php echo esc_html($label); ?></span>
-                <strong id="<?php echo esc_attr($badgeId); ?>" class="ec-range-badge"><?php echo esc_html($value . $unit); ?></strong>
+                <strong id="<?php echo esc_attr($badgeId); ?>" class="sc-range-badge"><?php echo esc_html($value . $unit); ?></strong>
             </label>
             <input
                 type="range"
                 id="<?php echo esc_attr($id); ?>"
-                name="<?php echo esc_attr(ESTRO_CHAT_OPTION . '[' . $key . ']'); ?>"
+                name="<?php echo esc_attr(SUTIL_CHAT_OPTION . '[' . $key . ']'); ?>"
                 min="<?php echo esc_attr((string) $min); ?>"
                 max="<?php echo esc_attr((string) $max); ?>"
                 step="<?php echo esc_attr((string) $step); ?>"

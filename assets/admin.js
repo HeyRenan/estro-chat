@@ -1,5 +1,5 @@
 (() => {
-  function initEstroChatAdmin() {
+  function initSutilChatAdmin() {
   function contrastColor(hex, light = '#ffffff', dark = '#0f172a') {
     const clean = (hex || '').replace('#', '').trim();
     const full = clean.length === 3
@@ -43,10 +43,10 @@
     return '999px';
   }
 
-  const form = document.getElementById('estro-chat-form');
-  const preview = document.getElementById('estro-chat-preview');
-  const viewport = document.getElementById('ec_preview_viewport');
-  const widget = document.getElementById('ec_preview_widget');
+  const form = document.getElementById('sutil-chat-form');
+  const preview = document.getElementById('sutil-chat-preview');
+  const viewport = document.getElementById('sc_preview_viewport');
+  const widget = document.getElementById('sc_preview_widget');
 
   if (!form || !preview || !widget) {
     return;
@@ -61,31 +61,31 @@
     // Keep fallback labels if attribute JSON is malformed.
   }
 
-  const styleBadge = document.getElementById('ec_preview_style_badge');
-  const previewNotice = document.getElementById('ec_preview_notice');
-  const previewTooltip = document.getElementById('ec_preview_tooltip');
-  const previewLabel = document.getElementById('ec_preview_label');
-  const testLink = document.getElementById('ec_test_link');
-  const phoneWarn = document.getElementById('ec_phone_warn');
+  const styleBadge = document.getElementById('sc_preview_style_badge');
+  const previewNotice = document.getElementById('sc_preview_notice');
+  const previewTooltip = document.getElementById('sc_preview_tooltip');
+  const previewLabel = document.getElementById('sc_preview_label');
+  const testLink = document.getElementById('sc_test_link');
+  const phoneWarn = document.getElementById('sc_phone_warn');
 
-  const enabledInput = document.getElementById('ec_enabled');
-  const phoneInput = document.getElementById('ec_phone');
-  const messageInput = document.getElementById('ec_message');
-  const buttonLabelInput = document.getElementById('ec_button_label');
-  const tooltipInput = document.getElementById('ec_tooltip_text');
-  const tooltipAlwaysInput = document.getElementById('ec_tooltip_always');
-  const bgColorInput = document.getElementById('ec_bg_color');
-  const sizeInput = document.getElementById('ec_size');
-  const sizeVal = document.getElementById('ec_size_val');
-  const offsetXInput = document.getElementById('ec_offset_x');
-  const offsetXVal = document.getElementById('ec_offset_x_val');
-  const offsetYInput = document.getElementById('ec_offset_y');
-  const offsetYVal = document.getElementById('ec_offset_y_val');
-  const delayInput = document.getElementById('ec_delay_seconds');
-  const delayVal = document.getElementById('ec_delay_val');
-  const showDesktopInput = document.getElementById('ec_show_desktop');
-  const showMobileInput = document.getElementById('ec_show_mobile');
-  const trackEventsInput = document.getElementById('ec_track_events');
+  const enabledInput = document.getElementById('sc_enabled');
+  const phoneInput = document.getElementById('sc_phone');
+  const messageInput = document.getElementById('sc_message');
+  const buttonLabelInput = document.getElementById('sc_button_label');
+  const tooltipInput = document.getElementById('sc_tooltip_text');
+  const tooltipAlwaysInput = document.getElementById('sc_tooltip_always');
+  const bgColorInput = document.getElementById('sc_bg_color');
+  const sizeInput = document.getElementById('sc_size');
+  const sizeVal = document.getElementById('sc_size_val');
+  const offsetXInput = document.getElementById('sc_offset_x');
+  const offsetXVal = document.getElementById('sc_offset_x_val');
+  const offsetYInput = document.getElementById('sc_offset_y');
+  const offsetYVal = document.getElementById('sc_offset_y_val');
+  const delayInput = document.getElementById('sc_delay_seconds');
+  const delayVal = document.getElementById('sc_delay_val');
+  const showDesktopInput = document.getElementById('sc_show_desktop');
+  const showMobileInput = document.getElementById('sc_show_mobile');
+  const trackEventsInput = document.getElementById('sc_track_events');
 
   const pillField = form.querySelector('[data-pill-field]');
   const tooltipToggleField = form.querySelector('[data-tooltip-toggle-field]');
@@ -203,19 +203,19 @@
     visibilityIdsField?.classList.toggle('is-muted', visibilityMode === 'all');
     eventNameField?.classList.toggle('is-muted', !trackEventsInput?.checked);
 
-    widget.className = 'ec-widget';
-    widget.classList.add(`ec-widget--${position}`, `ec-widget--${style}`);
+    widget.className = 'sc-widget';
+    widget.classList.add(`sc-widget--${position}`, `sc-widget--${style}`);
     if (animation !== 'none') {
-      widget.classList.add(`ec-widget--anim-${animation}`);
+      widget.classList.add(`sc-widget--anim-${animation}`);
     }
 
-    widget.style.setProperty('--ec-bg', bgColor);
-    widget.style.setProperty('--ec-fg', fgColor);
-    widget.style.setProperty('--ec-border', border);
-    widget.style.setProperty('--ec-size', `${size}px`);
-    widget.style.setProperty('--ec-radius', shapeRadius(shape));
-    widget.style.setProperty('--ec-offset-x', `${Math.min(offsetX, 40)}px`);
-    widget.style.setProperty('--ec-offset-y', `${Math.min(offsetY, 64)}px`);
+    widget.style.setProperty('--sc-bg', bgColor);
+    widget.style.setProperty('--sc-fg', fgColor);
+    widget.style.setProperty('--sc-border', border);
+    widget.style.setProperty('--sc-size', `${size}px`);
+    widget.style.setProperty('--sc-radius', shapeRadius(shape));
+    widget.style.setProperty('--sc-offset-x', `${Math.min(offsetX, 40)}px`);
+    widget.style.setProperty('--sc-offset-y', `${Math.min(offsetY, 64)}px`);
 
     if (previewLabel) {
       const labelText = (buttonLabelInput?.value || '').trim() || preview.dataset.defaultLabel || 'Chat with us';
@@ -223,7 +223,7 @@
       previewLabel.hidden = style !== 'pill';
     }
 
-    const isMobilePreview = viewport?.classList.contains('ec-preview-viewport--mobile') || false;
+    const isMobilePreview = viewport?.classList.contains('sc-preview-viewport--mobile') || false;
     if (previewTooltip) {
       previewTooltip.textContent = tooltipText;
       const showHoverOnly = tooltipText !== '' && !tooltipAlwaysInput?.checked;
@@ -280,7 +280,7 @@
         animRadio.checked = true;
       }
 
-      setColorField('ec_bg_color', preset.bg_color || '#15803d');
+      setColorField('sc_bg_color', preset.bg_color || '#15803d');
 
       if (preset.button_label && buttonLabelInput) {
         buttonLabelInput.value = preset.button_label;
@@ -296,7 +296,7 @@
       document.querySelectorAll('[data-preview-mode]').forEach((btn) => {
         btn.setAttribute('aria-pressed', btn === modeBtn ? 'true' : 'false');
       });
-      viewport?.classList.toggle('ec-preview-viewport--mobile', mode === 'mobile');
+      viewport?.classList.toggle('sc-preview-viewport--mobile', mode === 'mobile');
       updatePreview();
     });
   });
@@ -367,7 +367,6 @@
       'excluded_types',
       'track_events',
       'event_name',
-      'custom_css',
     ];
     const exportBtn = transferWrap.querySelector('[data-transfer-export]');
     const importBtn = transferWrap.querySelector('[data-transfer-import]');
@@ -395,14 +394,14 @@
         button_label: buttonLabelInput?.value || '',
         tooltip_text: tooltipInput?.value || '',
         tooltip_always: toggle('tooltip_always'),
-        aria_label: document.getElementById('ec_aria_label')?.value || '',
+        aria_label: document.getElementById('sc_aria_label')?.value || '',
         position: radio('position', 'right'),
         shape: radio('shape', 'round'),
         bg_color: bgColorInput?.value.trim() || '#15803d',
         size: Number(sizeInput?.value || 56),
         offset_x: Number(offsetXInput?.value || 20),
         offset_y: Number(offsetYInput?.value || 20),
-        z_index: Number(document.getElementById('ec_z_index')?.value || 9990),
+        z_index: Number(document.getElementById('sc_z_index')?.value || 9990),
         animation: radio('animation', 'none'),
         show_desktop: toggle('show_desktop'),
         show_mobile: toggle('show_mobile'),
@@ -411,8 +410,7 @@
         hide_for_logged: toggle('hide_for_logged'),
         excluded_types: Array.from(form.querySelectorAll('input[name$="[excluded_types][]"]:checked')).map((el) => el.value),
         track_events: toggle('track_events'),
-        event_name: document.getElementById('ec_event_name')?.value || 'whatsapp_click',
-        custom_css: document.getElementById('ec_custom_css')?.value || '',
+        event_name: document.getElementById('sc_event_name')?.value || 'whatsapp_click',
       };
     }
 
@@ -431,7 +429,7 @@
         ['offset_x', offsetXInput, 8, 80],
         ['offset_y', offsetYInput, 8, 160],
         ['delay_seconds', delayInput, 0, 30],
-        ['z_index', document.getElementById('ec_z_index'), 10, 999999],
+        ['z_index', document.getElementById('sc_z_index'), 10, 999999],
       ];
       numberClamps.forEach(([key, input, min, max]) => {
         const raw = data[key];
@@ -444,7 +442,7 @@
       });
 
       if (typeof data.bg_color === 'string' && expandHex(data.bg_color)) {
-        setColorField('ec_bg_color', expandHex(data.bg_color));
+        setColorField('sc_bg_color', expandHex(data.bg_color));
       }
 
       if (typeof data.phone === 'string' && phoneInput) {
@@ -463,19 +461,14 @@
         tooltipInput.value = data.tooltip_text.slice(0, 80);
       }
 
-      const ariaInput = document.getElementById('ec_aria_label');
+      const ariaInput = document.getElementById('sc_aria_label');
       if (typeof data.aria_label === 'string' && ariaInput) {
         ariaInput.value = data.aria_label.slice(0, 80);
       }
 
-      const eventInput = document.getElementById('ec_event_name');
+      const eventInput = document.getElementById('sc_event_name');
       if (typeof data.event_name === 'string' && eventInput) {
         eventInput.value = data.event_name.slice(0, 40);
-      }
-
-      const customCssInput = document.getElementById('ec_custom_css');
-      if (typeof data.custom_css === 'string' && customCssInput) {
-        customCssInput.value = data.custom_css;
       }
 
       ['enabled', 'tooltip_always', 'show_desktop', 'show_mobile', 'open_new_tab', 'hide_for_logged', 'track_events'].forEach((key) => {
@@ -499,15 +492,15 @@
 
     exportBtn?.addEventListener('click', () => {
       const payload = {
-        plugin: 'estro-chat',
-        version: transferWrap.getAttribute('data-version') || '1.0.0',
+        plugin: 'sutil-chat',
+        version: transferWrap.getAttribute('data-version') || '1.1.0',
         settings: collectPortableSettings(),
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'estro-chat-settings.json';
+      link.download = 'sutil-chat-settings.json';
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -525,10 +518,10 @@
         return;
       }
 
-      const invalidMsg = transferWrap.getAttribute('data-msg-invalid') || 'Invalid Estro Chat JSON file.';
+      const invalidMsg = transferWrap.getAttribute('data-msg-invalid') || 'Invalid Sutil Chat JSON file.';
       try {
         const parsed = JSON.parse(await file.text());
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && typeof parsed.plugin === 'string' && parsed.plugin !== 'estro-chat') {
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && typeof parsed.plugin === 'string' && parsed.plugin !== 'sutil-chat') {
           showTransferStatus(invalidMsg, true);
           return;
         }
@@ -572,8 +565,8 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initEstroChatAdmin, { once: true });
+    document.addEventListener('DOMContentLoaded', initSutilChatAdmin, { once: true });
   } else {
-    initEstroChatAdmin();
+    initSutilChatAdmin();
   }
 })();

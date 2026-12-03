@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EstroChat;
+namespace SutilChat;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -25,7 +25,7 @@ final class ButtonRenderer
             return;
         }
 
-        echo "<noscript><style>.estro-chat--delayed{opacity:1;visibility:visible;pointer-events:auto;transform:none;}</style></noscript>\n";
+        echo "<noscript><style>.sutil-chat--delayed{opacity:1;visibility:visible;pointer-events:auto;transform:none;}</style></noscript>\n";
     }
 
     /**
@@ -64,7 +64,7 @@ final class ButtonRenderer
             }
         }
 
-        return (bool) apply_filters('estro_chat_should_render', $shouldRender, $options);
+        return (bool) apply_filters('sutil_chat_should_render', $shouldRender, $options);
     }
 
     public function enqueueAssets(): void
@@ -76,10 +76,10 @@ final class ButtonRenderer
         }
 
         wp_enqueue_style(
-            'estro-chat-styles',
-            ESTRO_CHAT_URL . 'assets/estro-chat.css',
+            'sutil-chat-styles',
+            SUTIL_CHAT_URL . 'assets/sutil-chat.css',
             [],
-            ESTRO_CHAT_VERSION
+            SUTIL_CHAT_VERSION
         );
 
         $bg = (string) $options['bg_color'];
@@ -87,31 +87,31 @@ final class ButtonRenderer
         $border = $fg === '#ffffff' ? 'rgb(255 255 255 / 0.16)' : 'rgb(15 23 42 / 0.12)';
 
         $vars = [
-            '--ec-bg'       => $bg,
-            '--ec-fg'       => $fg,
-            '--ec-border'   => $border,
-            '--ec-size'     => ((int) $options['size']) . 'px',
-            '--ec-radius'   => Options::shapeRadius((string) $options['shape']),
-            '--ec-offset-x' => ((int) $options['offset_x']) . 'px',
-            '--ec-offset-y' => ((int) $options['offset_y']) . 'px',
-            '--ec-z-index'  => (string) ((int) $options['z_index']),
+            '--sc-bg'       => $bg,
+            '--sc-fg'       => $fg,
+            '--sc-border'   => $border,
+            '--sc-size'     => ((int) $options['size']) . 'px',
+            '--sc-radius'   => Options::shapeRadius((string) $options['shape']),
+            '--sc-offset-x' => ((int) $options['offset_x']) . 'px',
+            '--sc-offset-y' => ((int) $options['offset_y']) . 'px',
+            '--sc-z-index'  => (string) ((int) $options['z_index']),
         ];
 
-        $filteredVars = apply_filters('estro_chat_css_vars', $vars, $options);
+        $filteredVars = apply_filters('sutil_chat_css_vars', $vars, $options);
         if (is_array($filteredVars)) {
             $vars = $filteredVars;
         }
 
-        $inlineCss = Styles::buildInlineVars('.estro-chat', $vars, (string) ($options['custom_css'] ?? ''));
+        $inlineCss = Styles::buildInlineVars('.sutil-chat', $vars);
 
-        wp_add_inline_style('estro-chat-styles', $inlineCss);
+        wp_add_inline_style('sutil-chat-styles', $inlineCss);
 
         if ((int) $options['delay_seconds'] > 0 || !empty($options['track_events'])) {
             wp_enqueue_script(
-                'estro-chat-script',
-                ESTRO_CHAT_URL . 'assets/estro-chat.js',
+                'sutil-chat-script',
+                SUTIL_CHAT_URL . 'assets/sutil-chat.js',
                 [],
-                ESTRO_CHAT_VERSION,
+                SUTIL_CHAT_VERSION,
                 [
                     'in_footer' => true,
                     'strategy'  => 'defer',
@@ -143,7 +143,7 @@ final class ButtonRenderer
         $tooltip = trim((string) $options['tooltip_text']);
         $buttonLabel = trim((string) $options['button_label']);
         if ($buttonLabel === '') {
-            $buttonLabel = __('Chat with us', 'estro-chat');
+            $buttonLabel = __('Chat with us', 'sutil-chat');
         }
 
         $ariaLabel = trim((string) $options['aria_label']);
@@ -151,33 +151,33 @@ final class ButtonRenderer
             if ($style === 'pill') {
                 $ariaLabel = stripos($buttonLabel, 'whatsapp') === false
                     /* translators: %s: button label text. */
-                    ? sprintf(__('%s — WhatsApp', 'estro-chat'), $buttonLabel)
+                    ? sprintf(__('%s — WhatsApp', 'sutil-chat'), $buttonLabel)
                     : $buttonLabel;
             } else {
-                $ariaLabel = __('Chat on WhatsApp', 'estro-chat');
+                $ariaLabel = __('Chat on WhatsApp', 'sutil-chat');
             }
         }
 
         $classes = [
-            'estro-chat',
-            'estro-chat--' . $position,
-            'estro-chat--' . $style,
+            'sutil-chat',
+            'sutil-chat--' . $position,
+            'sutil-chat--' . $style,
         ];
 
         if ($animation !== 'none') {
-            $classes[] = 'estro-chat--anim-' . $animation;
+            $classes[] = 'sutil-chat--anim-' . $animation;
         }
         if (empty($options['show_desktop'])) {
-            $classes[] = 'estro-chat--hide-desktop';
+            $classes[] = 'sutil-chat--hide-desktop';
         }
         if (empty($options['show_mobile'])) {
-            $classes[] = 'estro-chat--hide-mobile';
+            $classes[] = 'sutil-chat--hide-mobile';
         }
         if ($tooltip !== '' && !empty($options['tooltip_always'])) {
-            $classes[] = 'estro-chat--tooltip-always';
+            $classes[] = 'sutil-chat--tooltip-always';
         }
         if ($delay > 0) {
-            $classes[] = 'estro-chat--delayed';
+            $classes[] = 'sutil-chat--delayed';
         }
 
         $hasDelay = $delay > 0;
@@ -186,7 +186,7 @@ final class ButtonRenderer
         ?>
         <div
             class="<?php echo esc_attr(implode(' ', $classes)); ?>"
-            data-estro-chat
+            data-sutil-chat
             <?php if ($hasDelay) : ?>
                 data-delay="<?php echo esc_attr((string) $delay); ?>"
             <?php endif; ?>
@@ -195,17 +195,17 @@ final class ButtonRenderer
                 data-event="<?php echo esc_attr((string) $options['event_name']); ?>"
                 data-phone="<?php echo esc_attr((string) $options['phone']); ?>"
             <?php endif; ?>
-        ><?php if ($tooltip !== '') : ?><span id="estro-chat-tooltip" role="tooltip" class="estro-chat__tooltip"><?php echo esc_html($tooltip); ?></span><?php endif; ?><a
-                class="estro-chat__btn"
+        ><?php if ($tooltip !== '') : ?><span id="sutil-chat-tooltip" role="tooltip" class="sutil-chat__tooltip"><?php echo esc_html($tooltip); ?></span><?php endif; ?><a
+                class="sutil-chat__btn"
                 href="<?php echo esc_url($url); ?>"
                 aria-label="<?php echo esc_attr($ariaLabel); ?>"
                 <?php if ($tooltip !== '') : ?>
-                    aria-describedby="estro-chat-tooltip"
+                    aria-describedby="sutil-chat-tooltip"
                 <?php endif; ?>
                 <?php if ($openNewTab) : ?>
                     target="_blank" rel="noopener noreferrer"
                 <?php endif; ?>
-            ><svg class="estro-chat__icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.84L2.2 21.8l5.1-1.33A9.9 9.9 0 1 0 12.04 2Zm5.78 14c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.26-4.8-4.18-4.95-4.38-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .9 2.15.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.25 1.63 2.02 1.12 1 2.07 1.31 2.36 1.46.29.14.46.12.63-.08.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.08.12.08.7-.16 1.38Z"/></svg><?php if ($style === 'pill') : ?><span class="estro-chat__label"><?php echo esc_html($buttonLabel); ?></span><?php endif; ?></a></div>
+            ><svg class="sutil-chat__icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.84L2.2 21.8l5.1-1.33A9.9 9.9 0 1 0 12.04 2Zm5.78 14c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.26-4.8-4.18-4.95-4.38-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .9 2.15.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.25 1.63 2.02 1.12 1 2.07 1.31 2.36 1.46.29.14.46.12.63-.08.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.08.12.08.7-.16 1.38Z"/></svg><?php if ($style === 'pill') : ?><span class="sutil-chat__label"><?php echo esc_html($buttonLabel); ?></span><?php endif; ?></a></div>
         <?php
     }
 

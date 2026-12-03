@@ -1,0 +1,236 @@
+.sutil-chat {
+  position: fixed;
+  bottom: calc(var(--sc-offset-y, 20px) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--sc-z-index, 9990);
+  max-width: calc(100% - 2 * var(--sc-offset-x, 20px));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+}
+
+.sutil-chat--right {
+  right: calc(var(--sc-offset-x, 20px) + env(safe-area-inset-right, 0px));
+  flex-direction: row;
+}
+
+.sutil-chat--left {
+  left: calc(var(--sc-offset-x, 20px) + env(safe-area-inset-left, 0px));
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .sutil-chat--right {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .sutil-chat--left {
+  flex-direction: row;
+}
+
+.sutil-chat--delayed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px);
+}
+
+.sutil-chat--delayed.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.sutil-chat__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: var(--sc-size, 56px);
+  height: var(--sc-size, 56px);
+  padding: 0;
+  border-radius: var(--sc-radius, 999px);
+  background: var(--sc-bg, #15803d);
+  color: var(--sc-fg, #ffffff);
+  border: 1px solid var(--sc-border, rgb(255 255 255 / 0.16));
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.18);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sutil-chat--pill .sutil-chat__btn {
+  padding: 0 18px;
+}
+
+.sutil-chat__icon {
+  width: calc(var(--sc-size, 56px) * 0.48);
+  height: calc(var(--sc-size, 56px) * 0.48);
+  flex-shrink: 0;
+}
+
+.sutil-chat__label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  max-width: 55vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sutil-chat__btn:visited {
+  color: var(--sc-fg, #ffffff);
+}
+
+.sutil-chat__btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgb(15 23 42 / 0.24);
+  color: var(--sc-fg, #ffffff);
+  text-decoration: none;
+}
+
+.sutil-chat__btn:active {
+  transform: translateY(0);
+}
+
+.sutil-chat__btn:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #ffffff, 0 8px 24px rgb(15 23 42 / 0.18);
+}
+
+.sutil-chat__tooltip {
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  max-width: min(240px, 50vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+}
+
+.sutil-chat--left .sutil-chat__tooltip {
+  transform: translateX(-6px);
+}
+
+.sutil-chat:hover .sutil-chat__tooltip,
+.sutil-chat:focus-within .sutil-chat__tooltip,
+.sutil-chat--tooltip-always .sutil-chat__tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.sutil-chat--tooltip-dismissed .sutil-chat__tooltip {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.sutil-chat--anim-pulse .sutil-chat__btn {
+  animation: sc-pulse 2.4s ease-out infinite;
+}
+
+.sutil-chat--anim-float .sutil-chat__btn {
+  animation: sc-float 3s ease-in-out infinite;
+}
+
+.sutil-chat--anim-pulse .sutil-chat__btn:hover,
+.sutil-chat--anim-float .sutil-chat__btn:hover {
+  animation-play-state: paused;
+}
+
+@keyframes sc-pulse {
+  0% {
+    box-shadow: 0 8px 24px rgb(15 23 42 / 0.18), 0 0 0 0 color-mix(in srgb, var(--sc-bg, #15803d) 45%, transparent);
+  }
+  70% {
+    box-shadow: 0 8px 24px rgb(15 23 42 / 0.18), 0 0 0 14px color-mix(in srgb, var(--sc-bg, #15803d) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 8px 24px rgb(15 23 42 / 0.18), 0 0 0 0 color-mix(in srgb, var(--sc-bg, #15803d) 0%, transparent);
+  }
+}
+
+@keyframes sc-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@media (min-width: 768px) {
+  .sutil-chat--hide-desktop {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .sutil-chat--hide-mobile {
+    display: none !important;
+  }
+
+  .sutil-chat:not(.sutil-chat--tooltip-always) .sutil-chat__tooltip {
+    display: none;
+  }
+
+  .sutil-chat--pill.sutil-chat--tooltip-always {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sutil-chat--right.sutil-chat--pill.sutil-chat--tooltip-always {
+    align-items: flex-end;
+  }
+
+  .sutil-chat--left.sutil-chat--pill.sutil-chat--tooltip-always {
+    align-items: flex-start;
+  }
+
+  [dir="rtl"] .sutil-chat--right.sutil-chat--pill.sutil-chat--tooltip-always {
+    align-items: flex-start;
+  }
+
+  [dir="rtl"] .sutil-chat--left.sutil-chat--pill.sutil-chat--tooltip-always {
+    align-items: flex-end;
+  }
+
+  .sutil-chat--pill.sutil-chat--tooltip-always .sutil-chat__tooltip {
+    max-width: min(260px, calc(100vw - 2 * var(--sc-offset-x, 20px)));
+    transform: translateY(4px);
+  }
+
+  .sutil-chat--pill.sutil-chat--tooltip-always .sutil-chat__label {
+    max-width: calc(100vw - 2 * var(--sc-offset-x, 20px) - 76px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sutil-chat,
+  .sutil-chat__btn,
+  .sutil-chat__tooltip {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .sutil-chat {
+    display: none !important;
+  }
+}

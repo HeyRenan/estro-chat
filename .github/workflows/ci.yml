@@ -34,12 +34,12 @@ jobs:
       - name: Check JS syntax
         run: |
           node --check assets/admin.js
-          node --check assets/estro-chat.js
+          node --check assets/sutil-chat.js
 
       - name: Verify plugin header and version parity
         run: |
           php -r '
-          $plugin = file_get_contents("estro-chat.php");
+          $plugin = file_get_contents("sutil-chat.php");
           $readme = file_get_contents("readme.txt");
           foreach (["Plugin Name:", "Version:", "Requires at least:", "Requires PHP:", "Text Domain:"] as $field) {
               if (!str_contains($plugin, $field)) {
@@ -48,10 +48,10 @@ jobs:
               }
           }
           preg_match("/^\s*\*\s*Version:\s*([^\s]+)/m", $plugin, $hdrVer);
-          preg_match("/define\(\x27ESTRO_CHAT_VERSION\x27,\s*\x27([^\x27]+)\x27\)/", $plugin, $constVer);
+          preg_match("/define\(\x27SUTIL_CHAT_VERSION\x27,\s*\x27([^\x27]+)\x27\)/", $plugin, $constVer);
           preg_match("/^Stable tag:\s*([^\s]+)/m", $readme, $stableVer);
           if (($hdrVer[1] ?? "") === "" || $hdrVer[1] !== ($constVer[1] ?? null) || $hdrVer[1] !== ($stableVer[1] ?? null)) {
-              fwrite(STDERR, "Version mismatch across estro-chat.php and readme.txt\n");
+              fwrite(STDERR, "Version mismatch across sutil-chat.php and readme.txt\n");
               exit(1);
           }
           echo "Plugin header and version parity OK ({$hdrVer[1]})\n";
