@@ -1,6 +1,6 @@
-# Contributing to Estro Chat
+# Contributing to Sutil Chat
 
-Thanks for helping improve Estro Chat!
+Thanks for helping improve Sutil Chat!
 
 ## Principles
 
@@ -15,7 +15,7 @@ Run all checks before opening a pull request:
 ```bash
 find . -name '*.php' -print0 | xargs -0 -n1 php -l
 node --check assets/admin.js
-node --check assets/estro-chat.js
+node --check assets/sutil-chat.js
 php tests/run.php
 ```
 

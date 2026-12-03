@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a bug or compatibility issue in Estro Chat
+description: Report a bug or compatibility issue in Sutil Chat
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -15,7 +15,7 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Go to Settings -> Estro Chat
+        1. Go to Settings -> Sutil Chat
         2. Enable '...'
         3. Open the site frontend
     validations:

@@ -6,6 +6,6 @@
 
 - [ ] `find . -name '*.php' -print0 | xargs -0 -n1 php -l` passes
 - [ ] `node --check assets/admin.js` passes
-- [ ] `node --check assets/estro-chat.js` passes
+- [ ] `node --check assets/sutil-chat.js` passes
 - [ ] `php tests/run.php` passes
 - [ ] Tested on desktop and mobile viewports (`icon` and `pill`, `right` and `left`)
