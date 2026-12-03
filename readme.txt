@@ -29,6 +29,10 @@ Sutil Chat is an independent plugin and is not affiliated with or endorsed by Wh
 * JSON settings Export/Import and nonce-protected Reset to Defaults
 * Clean footprint: single autoloaded option and complete removal on uninstall
 
+= External services =
+
+When a visitor clicks the floating button, their browser opens a `https://wa.me/` link hosted by WhatsApp (Meta) containing the configured phone number and optional pre-filled message. No external scripts are loaded and no data is sent to WhatsApp unless a visitor clicks the button. See [WhatsApp Terms of Service](https://www.whatsapp.com/legal/terms-of-service) and [WhatsApp Privacy Policy](https://www.whatsapp.com/legal/privacy-policy).
+
 == Installation ==
 
 1. Upload the `sutil-chat` folder to `/wp-content/plugins/` or install via the plugin ZIP.
@@ -52,7 +56,7 @@ Enter digits only with country and area code (E.164), such as `5511999999999`. S
 == Changelog ==
 
 = 1.1.0 =
-* Rebranded from Estro Chat to **Sutil Chat** (`sutil-chat`) to align with the Sutil suite and avoid trademark conflicts.
+* Rebranded to **Sutil Chat** (`sutil-chat`) under the Sutil plugin suite.
 * Removed the Custom CSS field to comply with WordPress.org arbitrary code guidelines.
 * Removed bundled translation files so translations are managed via translate.wordpress.org.
 
